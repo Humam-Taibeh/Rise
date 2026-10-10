@@ -4,23 +4,37 @@
  * Supports categories, priorities, and quick templates
  */
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ChevronRight } from 'lucide-react';
-import { TASK_CATEGORIES, TASK_PRIORITIES, QUICK_TASK_TEMPLATES } from '../../config/app.js';
-import { createLogger } from '../../lib/logger.js';
+import {
+  DEFAULT_TASK,
+  QUICK_TASK_TEMPLATES,
+  TASK_CATEGORIES,
+  TASK_PRIORITIES,
+  TASK_TIMESLOTS,
+  TASK_TITLE_MAX_LENGTH,
+} from './taskConfig.js';
 import { useTheme } from '../../theme/ThemeContext.jsx';
 
-const logger = createLogger('AddTaskModal');
-
-const AddTaskModal = ({ isOpen, onClose, onAddTask, language }) => {
+const AddTaskModal = ({ isOpen, onClose, onAddTask }) => {
   const { isDark } = useTheme();
   const [step, setStep] = useState('method'); // method, template, custom
   const [taskTitle, setTaskTitle] = useState('');
-  const [selectedEmoji, setSelectedEmoji] = useState('✨');
-  const [selectedCategory, setSelectedCategory] = useState('work');
-  const [selectedPriority, setSelectedPriority] = useState('medium');
-  const [selectedTimeslot, setSelectedTimeslot] = useState('morning');
+  const [selectedEmoji, setSelectedEmoji] = useState(DEFAULT_TASK.emoji);
+  const [selectedCategory, setSelectedCategory] = useState(DEFAULT_TASK.category);
+  const [selectedPriority, setSelectedPriority] = useState(DEFAULT_TASK.priority);
+  const [selectedTimeslot, setSelectedTimeslot] = useState(DEFAULT_TASK.timeslot);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const resetForm = () => {
+    setStep('method');
+    setTaskTitle('');
+    setSelectedEmoji(DEFAULT_TASK.emoji);
+    setSelectedCategory(DEFAULT_TASK.category);
+    setSelectedPriority(DEFAULT_TASK.priority);
+    setSelectedTimeslot(DEFAULT_TASK.timeslot);
+  };
 
   const handleQuickTemplate = (template) => {
     setTaskTitle(template.title);
@@ -31,43 +45,26 @@ const AddTaskModal = ({ isOpen, onClose, onAddTask, language }) => {
   };
 
   const handleCreateTask = async () => {
-    if (!taskTitle.trim()) {
-      logger.warn('AddTaskModal', 'Task title is empty');
-      return;
-    }
-
-    const newTask = {
+    if (!taskTitle.trim() || isSaving) return;
+    setIsSaving(true);
+    const created = await onAddTask({
       title: taskTitle,
       emoji: selectedEmoji,
       category: selectedCategory,
       priority: selectedPriority,
-      timeslot: selectedTimeslot
-    };
-
-    logger.debug('AddTaskModal', 'Creating task:', newTask);
-    await onAddTask(newTask.title, newTask.emoji, newTask.timeslot, newTask.category, newTask.priority);
-
-    // Reset form
-    setTaskTitle('');
-    setSelectedEmoji('✨');
-    setSelectedCategory('work');
-    setSelectedPriority('medium');
-    setSelectedTimeslot('morning');
-    setStep('method');
-    onClose();
+      timeslot: selectedTimeslot,
+    });
+    setIsSaving(false);
+    if (created) {
+      resetForm();
+      onClose();
+    }
   };
 
   const handleClose = () => {
-    setStep('method');
-    setTaskTitle('');
-    setSelectedEmoji('✨');
-    setSelectedCategory('work');
-    setSelectedPriority('medium');
-    setSelectedTimeslot('morning');
+    resetForm();
     onClose();
   };
-
-  if (!isOpen) return null;
 
   return (
     <AnimatePresence>
@@ -195,9 +192,9 @@ const AddTaskModal = ({ isOpen, onClose, onAddTask, language }) => {
                       </motion.button>
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {QUICK_TASK_TEMPLATES.map((template, idx) => (
+                        {QUICK_TASK_TEMPLATES.map((template) => (
                           <motion.button
-                            key={idx}
+                            key={template.title}
                             whileHover={{ scale: 1.08, y: -4, boxShadow: '0 16px 32px rgba(0, 0, 0, 0.4)' }}
                             whileTap={{ scale: 0.96 }}
                             onClick={() => handleQuickTemplate(template)}
@@ -236,15 +233,13 @@ const AddTaskModal = ({ isOpen, onClose, onAddTask, language }) => {
                       exit={{ opacity: 0, x: -20 }}
                       className="space-y-7"
                     >
-                      {step === 'custom' && step !== 'template' && (
-                        <motion.button
-                          whileHover={{ x: -4 }}
-                          onClick={() => setStep('method')}
-                          className={`text-sm transition-colors font-medium flex items-center gap-1 ${isDark ? 'text-gray-400 hover:text-blue-300' : 'text-slate-600 hover:text-slate-900'}`}
-                        >
-                          ← Back
-                        </motion.button>
-                      )}
+                      <motion.button
+                        whileHover={{ x: -4 }}
+                        onClick={() => setStep('method')}
+                        className={`text-sm transition-colors font-medium flex items-center gap-1 ${isDark ? 'text-gray-400 hover:text-blue-300' : 'text-slate-600 hover:text-slate-900'}`}
+                      >
+                        ← Back
+                      </motion.button>
 
                       {/* Task Title */}
                       <motion.div
@@ -258,6 +253,9 @@ const AddTaskModal = ({ isOpen, onClose, onAddTask, language }) => {
                           value={taskTitle}
                           onChange={(e) => setTaskTitle(e.target.value)}
                           placeholder="What do you want to accomplish?"
+                          maxLength={TASK_TITLE_MAX_LENGTH}
+                          aria-label="Task title"
+                          onKeyDown={(e) => e.key === 'Enter' && handleCreateTask()}
                           className={`w-full px-5 py-3.5 rounded-3xl text-base focus:outline-none focus:ring-2 transition-all shadow-lg font-medium ${
                             isDark
                               ? 'bg-gray-800/60 border border-gray-600/40 hover:border-gray-500/60 text-white placeholder-gray-500/80 focus:ring-blue-500/30 focus:shadow-blue-500/20'
@@ -279,6 +277,7 @@ const AddTaskModal = ({ isOpen, onClose, onAddTask, language }) => {
                           value={selectedEmoji}
                           onChange={(e) => setSelectedEmoji(e.target.value.slice(0, 2))}
                           maxLength="2"
+                          aria-label="Task emoji"
                           className={`w-full px-5 py-3.5 rounded-3xl text-3xl text-center focus:outline-none focus:ring-2 transition-all shadow-lg ${
                             isDark
                               ? 'bg-gray-800/60 border border-gray-600/40 hover:border-gray-500/60 text-white placeholder-gray-500/80 focus:ring-blue-500/30 focus:shadow-blue-500/20'
@@ -308,7 +307,7 @@ const AddTaskModal = ({ isOpen, onClose, onAddTask, language }) => {
                                     ? 'bg-gradient-to-br from-blue-500 to-blue-600 border-2 border-blue-300 shadow-lg shadow-blue-500/40 text-white'
                                     : 'bg-gradient-to-br from-slate-900 to-slate-800 border-2 border-slate-700 shadow-lg shadow-black/10 text-white'
                                   : isDark
-                                    ? 'bg-gray-800/50 border border-gray-600/40 hover:border-gray-500/60 text-gray-300 hover:bg-gray-750/60'
+                                    ? 'bg-gray-800/50 border border-gray-600/40 hover:border-gray-500/60 text-gray-300 hover:bg-gray-700/60'
                                     : 'bg-white/80 border border-slate-300 hover:border-slate-400 text-slate-700 hover:bg-white'
                               }`}
                             >
@@ -338,7 +337,7 @@ const AddTaskModal = ({ isOpen, onClose, onAddTask, language }) => {
                                 selectedPriority === key
                                   ? `shadow-lg`
                                   : isDark
-                                    ? 'bg-gray-800/50 border-gray-600/40 hover:border-gray-500/60 text-gray-300 hover:bg-gray-750/60'
+                                    ? 'bg-gray-800/50 border-gray-600/40 hover:border-gray-500/60 text-gray-300 hover:bg-gray-700/60'
                                     : 'bg-white/80 border-slate-300 hover:border-slate-400 text-slate-700 hover:bg-white'
                               }`}
                               style={{
@@ -363,12 +362,7 @@ const AddTaskModal = ({ isOpen, onClose, onAddTask, language }) => {
                       >
                         <label className={`block text-sm font-bold mb-4 tracking-wide ${isDark ? 'text-gray-200' : 'text-slate-800'}`}>🕐 Time Slot</label>
                         <div className="grid grid-cols-4 gap-3">
-                          {[
-                            { value: 'all', label: 'All', emoji: '🔄' },
-                            { value: 'morning', label: 'Morning', emoji: '🌅' },
-                            { value: 'daytime', label: 'Daytime', emoji: '☀️' },
-                            { value: 'night', label: 'Night', emoji: '🌙' }
-                          ].map((slot) => (
+                          {Object.entries(TASK_TIMESLOTS).map(([value, slot]) => ({ value, ...slot })).map((slot) => (
                             <motion.button
                               key={slot.value}
                               whileHover={{ scale: 1.1, y: -3 }}
@@ -381,7 +375,7 @@ const AddTaskModal = ({ isOpen, onClose, onAddTask, language }) => {
                                     ? 'bg-gradient-to-br from-blue-500 to-blue-600 border-2 border-blue-300 shadow-lg shadow-blue-500/40 text-white'
                                     : 'bg-gradient-to-br from-slate-900 to-slate-800 border-2 border-slate-700 shadow-lg shadow-black/10 text-white'
                                   : isDark
-                                    ? 'bg-gray-800/50 border border-gray-600/40 hover:border-gray-500/60 text-gray-300 hover:bg-gray-750/60'
+                                    ? 'bg-gray-800/50 border border-gray-600/40 hover:border-gray-500/60 text-gray-300 hover:bg-gray-700/60'
                                     : 'bg-white/80 border border-slate-300 hover:border-slate-400 text-slate-700 hover:bg-white'
                               }`}
                             >
@@ -417,10 +411,10 @@ const AddTaskModal = ({ isOpen, onClose, onAddTask, language }) => {
                           whileTap={{ scale: 0.95 }}
                           transition={{ duration: 0.1 }}
                           onClick={handleCreateTask}
-                          disabled={!taskTitle.trim()}
+                          disabled={!taskTitle.trim() || isSaving}
                           className="flex-1 px-6 py-4 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 disabled:opacity-50 disabled:cursor-not-allowed rounded-3xl text-white font-bold text-base transition-all shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50 tracking-wide"
                         >
-                          ✨ Create Task
+                          {isSaving ? 'Creating…' : '✨ Create Task'}
                         </motion.button>
                       </motion.div>
                     </motion.div>
