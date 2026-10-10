@@ -47,16 +47,30 @@ export const QUICK_TASK_TEMPLATES = [
   { title: 'Read Article', emoji: '📖', category: 'learning', priority: 'low' },
   { title: 'Team Meeting', emoji: '👥', category: 'work', priority: 'high' },
   { title: 'Meditation', emoji: '🧘', category: 'health', priority: 'medium' },
-  { title: 'Side Project', emoji: '🚀', category: 'learning', priority: 'medium' },
-  { title: 'Grocery Shopping', emoji: '🛒', category: 'personal', priority: 'low' },
+  {
+    title: 'Side Project',
+    emoji: '🚀',
+    category: 'learning',
+    priority: 'medium',
+  },
+  {
+    title: 'Grocery Shopping',
+    emoji: '🛒',
+    category: 'personal',
+    priority: 'low',
+  },
   { title: 'Family Time', emoji: '👨‍👩‍👧', category: 'personal', priority: 'high' },
 ];
 
 /** Badge classes per status, for dark and light mode. */
 export const statusBadgeClass = (status, isDark) => {
   const classes = {
-    completed: isDark ? 'bg-green-500/30 text-green-300' : 'bg-green-200 text-green-800',
-    processing: isDark ? 'bg-blue-500/30 text-blue-300' : 'bg-blue-200 text-blue-800',
+    completed: isDark
+      ? 'bg-green-500/30 text-green-300'
+      : 'bg-green-200 text-green-800',
+    processing: isDark
+      ? 'bg-blue-500/30 text-blue-300'
+      : 'bg-blue-200 text-blue-800',
     missed: isDark ? 'bg-red-500/30 text-red-300' : 'bg-red-200 text-red-800',
   };
   return classes[status] || classes.processing;
@@ -64,7 +78,12 @@ export const statusBadgeClass = (status, isDark) => {
 
 export const ANY = 'any';
 
-export const EMPTY_FILTERS = { query: '', status: ANY, category: ANY, timeslot: ANY };
+export const EMPTY_FILTERS = {
+  query: '',
+  status: ANY,
+  category: ANY,
+  timeslot: ANY,
+};
 
 /** Apply the dashboard filters to a task list. */
 export const filterTasks = (tasks, { query, status, category, timeslot }) => {

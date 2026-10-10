@@ -45,7 +45,16 @@ const Section = ({ label, children, delay = 0.1 }) => (
   </motion.div>
 );
 
-const SettingsModal = ({ isOpen, onClose, settings, onChange, onReset, onExport, onLogout, saveError }) => {
+const SettingsModal = ({
+  isOpen,
+  onClose,
+  settings,
+  onChange,
+  onReset,
+  onExport,
+  onLogout,
+  saveError,
+}) => {
   const [activeTab, setActiveTab] = useState('profile');
   const [nameDraft, setNameDraft] = useState(settings.displayName);
   const t = (key) => getTranslation(settings.language, key);
@@ -73,7 +82,11 @@ const SettingsModal = ({ isOpen, onClose, settings, onChange, onReset, onExport,
           transition={{ duration: 0.2 }}
           className="fixed inset-0 flex items-center justify-center p-4 z-50 backdrop-blur-md"
           onClick={onClose}
-          style={{ backgroundColor: isDark ? 'rgba(0, 0, 0, 0.6)' : 'rgba(0, 0, 0, 0.25)' }}
+          style={{
+            backgroundColor: isDark
+              ? 'rgba(0, 0, 0, 0.6)'
+              : 'rgba(0, 0, 0, 0.25)',
+          }}
         >
           <motion.div
             role="dialog"
@@ -89,7 +102,10 @@ const SettingsModal = ({ isOpen, onClose, settings, onChange, onReset, onExport,
             {/* Header */}
             <div className="relative px-6 py-6 flex justify-between items-center border-b border-accent-main/30">
               <div>
-                <h2 id="settings-title" className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                <h2
+                  id="settings-title"
+                  className="text-2xl font-black text-slate-900 dark:text-white tracking-tight"
+                >
                   {t('settings')}
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 font-bold mt-0.5 uppercase tracking-widest">
@@ -100,7 +116,9 @@ const SettingsModal = ({ isOpen, onClose, settings, onChange, onReset, onExport,
                 <motion.button
                   whileHover={{ scale: 1.15 }}
                   whileTap={{ scale: 0.9 }}
-                  onClick={() => onChange({ themeMode: isDark ? 'light' : 'dark' })}
+                  onClick={() =>
+                    onChange({ themeMode: isDark ? 'light' : 'dark' })
+                  }
                   title={`Switch to ${isDark ? 'light' : 'dark'} mode`}
                   aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
                   className="app-card-slim text-lg p-2 rounded-lg transition-all hover:bg-accent-main/10 border border-transparent hover:border-accent-main/30"
@@ -120,7 +138,10 @@ const SettingsModal = ({ isOpen, onClose, settings, onChange, onReset, onExport,
             </div>
 
             {/* Tabs */}
-            <div role="tablist" className="flex border-b border-accent-main/30 gap-1.5 px-3 py-3 app-card-slim">
+            <div
+              role="tablist"
+              className="flex border-b border-accent-main/30 gap-1.5 px-3 py-3 app-card-slim"
+            >
               {TABS.map((tab) => (
                 <button
                   key={tab.id}
@@ -134,10 +155,14 @@ const SettingsModal = ({ isOpen, onClose, settings, onChange, onReset, onExport,
                   }`}
                 >
                   <div className="flex flex-col items-center gap-0.5">
-                    <span className="text-xl" aria-hidden="true">{tab.icon}</span>
+                    <span className="text-xl" aria-hidden="true">
+                      {tab.icon}
+                    </span>
                     <span
                       className={`text-xs font-black uppercase tracking-widest ${
-                        activeTab === tab.id ? 'text-accent-main' : 'text-slate-600 dark:text-slate-400'
+                        activeTab === tab.id
+                          ? 'text-accent-main'
+                          : 'text-slate-600 dark:text-slate-400'
                       }`}
                     >
                       {tab.label}
@@ -152,7 +177,14 @@ const SettingsModal = ({ isOpen, onClose, settings, onChange, onReset, onExport,
               <div className="px-7 py-7">
                 <AnimatePresence mode="wait">
                   {activeTab === 'profile' && (
-                    <motion.div key="profile" variants={tabVariants} initial="enter" animate="center" exit="exit" className="space-y-3.5">
+                    <motion.div
+                      key="profile"
+                      variants={tabVariants}
+                      initial="enter"
+                      animate="center"
+                      exit="exit"
+                      className="space-y-3.5"
+                    >
                       <Section label={`👤 ${t('displayName')}`}>
                         <input
                           type="text"
@@ -183,7 +215,9 @@ const SettingsModal = ({ isOpen, onClose, settings, onChange, onReset, onExport,
                               key={lang.code}
                               onClick={() => onChange({ language: lang.code })}
                               aria-pressed={settings.language === lang.code}
-                              className={optionClass(settings.language === lang.code)}
+                              className={optionClass(
+                                settings.language === lang.code
+                              )}
                             >
                               {lang.label}
                             </button>
@@ -194,7 +228,14 @@ const SettingsModal = ({ isOpen, onClose, settings, onChange, onReset, onExport,
                   )}
 
                   {activeTab === 'appearance' && (
-                    <motion.div key="appearance" variants={tabVariants} initial="enter" animate="center" exit="exit" className="space-y-3.5">
+                    <motion.div
+                      key="appearance"
+                      variants={tabVariants}
+                      initial="enter"
+                      animate="center"
+                      exit="exit"
+                      className="space-y-3.5"
+                    >
                       <Section label="🌓 Theme Mode">
                         <div className="grid grid-cols-2 gap-2">
                           {[
@@ -205,9 +246,13 @@ const SettingsModal = ({ isOpen, onClose, settings, onChange, onReset, onExport,
                               key={item.mode}
                               onClick={() => onChange({ themeMode: item.mode })}
                               aria-pressed={settings.themeMode === item.mode}
-                              className={optionClass(settings.themeMode === item.mode)}
+                              className={optionClass(
+                                settings.themeMode === item.mode
+                              )}
                             >
-                              <div className="text-lg" aria-hidden="true">{item.icon}</div>
+                              <div className="text-lg" aria-hidden="true">
+                                {item.icon}
+                              </div>
                               <div className="mt-0.5">{item.label}</div>
                             </button>
                           ))}
@@ -217,20 +262,34 @@ const SettingsModal = ({ isOpen, onClose, settings, onChange, onReset, onExport,
                       <Section label={`🎨 ${t('themeColor')}`} delay={0.2}>
                         <ThemeColorPicker
                           selectedColor={settings.themeColor}
-                          onColorSelect={(color) => onChange({ themeColor: color })}
+                          onColorSelect={(color) =>
+                            onChange({ themeColor: color })
+                          }
                         />
                         <CustomColorPicker
                           label={t('customColor')}
                           customColor={settings.customColor}
                           selected={settings.themeColor === 'custom'}
-                          onApply={(color) => onChange({ themeColor: 'custom', customColor: color })}
+                          onApply={(color) =>
+                            onChange({
+                              themeColor: 'custom',
+                              customColor: color,
+                            })
+                          }
                         />
                       </Section>
                     </motion.div>
                   )}
 
                   {activeTab === 'interface' && (
-                    <motion.div key="interface" variants={tabVariants} initial="enter" animate="center" exit="exit" className="space-y-3.5">
+                    <motion.div
+                      key="interface"
+                      variants={tabVariants}
+                      initial="enter"
+                      animate="center"
+                      exit="exit"
+                      className="space-y-3.5"
+                    >
                       <Section label={`📏 ${t('interfaceScale')}`}>
                         <div className="grid grid-cols-3 gap-2">
                           {[
@@ -242,9 +301,13 @@ const SettingsModal = ({ isOpen, onClose, settings, onChange, onReset, onExport,
                               key={item.scale}
                               onClick={() => onChange({ uiScale: item.scale })}
                               aria-pressed={settings.uiScale === item.scale}
-                              className={optionClass(settings.uiScale === item.scale)}
+                              className={optionClass(
+                                settings.uiScale === item.scale
+                              )}
                             >
-                              <div className="text-sm" aria-hidden="true">{item.icon}</div>
+                              <div className="text-sm" aria-hidden="true">
+                                {item.icon}
+                              </div>
                               <div className="mt-0.5">{item.label}</div>
                             </button>
                           ))}
@@ -254,27 +317,42 @@ const SettingsModal = ({ isOpen, onClose, settings, onChange, onReset, onExport,
                   )}
 
                   {activeTab === 'data' && (
-                    <motion.div key="data" variants={tabVariants} initial="enter" animate="center" exit="exit" className="space-y-3.5">
+                    <motion.div
+                      key="data"
+                      variants={tabVariants}
+                      initial="enter"
+                      animate="center"
+                      exit="exit"
+                      className="space-y-3.5"
+                    >
                       <Section label="📥 Export">
                         <p className="text-xs text-slate-600 dark:text-slate-400 mb-3 font-medium">
                           Download your settings and tasks as a JSON file.
                         </p>
-                        <button onClick={onExport} className="app-card-accent w-full px-3 py-2.5 rounded-lg font-bold text-xs transition-all text-slate-900 dark:text-white">
+                        <button
+                          onClick={onExport}
+                          className="app-card-accent w-full px-3 py-2.5 rounded-lg font-bold text-xs transition-all text-slate-900 dark:text-white"
+                        >
                           ⬇️ Download
                         </button>
                       </Section>
 
                       <Section label="☁️ Sync" delay={0.2}>
                         <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">
-                          Settings and tasks are stored in your account, so they follow you to any device you sign in on.
+                          Settings and tasks are stored in your account, so they
+                          follow you to any device you sign in on.
                         </p>
                       </Section>
 
                       <Section label={`↺ ${t('resetApp')}`} delay={0.3}>
                         <p className="text-xs text-slate-600 dark:text-slate-400 mb-3 font-medium">
-                          Restore the default name, theme, language and layout. Your tasks are not affected.
+                          Restore the default name, theme, language and layout.
+                          Your tasks are not affected.
                         </p>
-                        <button onClick={onReset} className={optionClass(false)}>
+                        <button
+                          onClick={onReset}
+                          className={optionClass(false)}
+                        >
                           ↺ Reset settings
                         </button>
                       </Section>
@@ -285,7 +363,10 @@ const SettingsModal = ({ isOpen, onClose, settings, onChange, onReset, onExport,
             </div>
 
             {saveError && (
-              <p role="alert" className="px-6 py-2 text-xs font-semibold text-red-500 border-t border-accent-main/30">
+              <p
+                role="alert"
+                className="px-6 py-2 text-xs font-semibold text-red-500 border-t border-accent-main/30"
+              >
                 {saveError}
               </p>
             )}

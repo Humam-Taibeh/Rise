@@ -84,7 +84,9 @@ export const useTasks = (user) => {
       if (!user) return false;
 
       const previous = tasksRef.current.find((t) => t.id === taskId);
-      setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, ...updates } : t)));
+      setTasks((prev) =>
+        prev.map((t) => (t.id === taskId ? { ...t, ...updates } : t))
+      );
 
       const { error: err } = await supabase
         .from(DB_TABLES.tasks)
@@ -93,7 +95,8 @@ export const useTasks = (user) => {
         .eq('user_id', user.id);
 
       if (err) {
-        if (previous) setTasks((prev) => prev.map((t) => (t.id === taskId ? previous : t)));
+        if (previous)
+          setTasks((prev) => prev.map((t) => (t.id === taskId ? previous : t)));
         return fail('save the task', err);
       }
       return true;

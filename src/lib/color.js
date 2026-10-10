@@ -7,7 +7,8 @@ import { THEME_COLORS } from '../config/app.js';
 const FALLBACK_HEX = THEME_COLORS.blue.primary;
 const HEX_PATTERN = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i;
 
-export const isHexColor = (value) => typeof value === 'string' && HEX_PATTERN.test(value);
+export const isHexColor = (value) =>
+  typeof value === 'string' && HEX_PATTERN.test(value);
 
 /**
  * @param {string} hex - e.g. "#dc2626"

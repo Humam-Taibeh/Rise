@@ -6,7 +6,9 @@ const PARTICLE_COUNT = 12;
  * Decorative drifting particles behind the page content.
  * Particles are generated once per mount and animated with CSS only.
  */
-const ParticlesBackground = React.memo(function ParticlesBackground({ intense = false }) {
+const ParticlesBackground = React.memo(function ParticlesBackground({
+  intense = false,
+}) {
   const particles = useMemo(
     () =>
       Array.from({ length: PARTICLE_COUNT }, (_, id) => {
@@ -18,7 +20,8 @@ const ParticlesBackground = React.memo(function ParticlesBackground({ intense = 
           top: `${Math.random() * 100}%`,
           left: `${Math.random() * 100}%`,
           size: `${size}px`,
-          opacity: size > 10 ? Math.random() * 0.2 + 0.05 : Math.random() * 0.5 + 0.2,
+          opacity:
+            size > 10 ? Math.random() * 0.2 + 0.05 : Math.random() * 0.5 + 0.2,
           duration: `${Math.random() * 30 + 20}s`,
           delay: `-${Math.random() * 20}s`,
           blur: Math.random() * 3,
@@ -28,7 +31,10 @@ const ParticlesBackground = React.memo(function ParticlesBackground({ intense = 
   );
 
   return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
+    <div
+      className="absolute inset-0 overflow-hidden pointer-events-none z-0"
+      aria-hidden="true"
+    >
       <div
         className="absolute inset-0 opacity-[0.03]"
         style={{
@@ -51,7 +57,9 @@ const ParticlesBackground = React.memo(function ParticlesBackground({ intense = 
             filter: `blur(${p.blur}px)`,
             animationDuration: p.duration,
             animationDelay: p.delay,
-            boxShadow: p.accent ? '0 0 10px rgb(var(--accent-main) / 0.4)' : 'none',
+            boxShadow: p.accent
+              ? '0 0 10px rgb(var(--accent-main) / 0.4)'
+              : 'none',
           }}
         />
       ))}

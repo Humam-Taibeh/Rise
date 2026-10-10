@@ -11,7 +11,7 @@ export const TRANSLATIONS = {
     greetingPhrases: [
       '{name}, time to Rise! ⚔️',
       'Level up today, {name}! 🚀',
-      'Stay focused, {name}. 🔥'
+      'Stay focused, {name}. 🔥',
     ],
 
     // ========================================================================
@@ -40,7 +40,7 @@ export const TRANSLATIONS = {
       theBeast: 'The Beast',
       theLegend: 'The Legend',
       theFocus: 'The Focus',
-      theFlame: 'The Flame'
+      theFlame: 'The Flame',
     },
 
     // ========================================================================
@@ -49,7 +49,7 @@ export const TRANSLATIONS = {
     customColor: 'Custom Color',
     enterYourName: 'Enter your name',
     english: 'English',
-    arabic: 'العربية'
+    arabic: 'العربية',
   },
 
   ar: {
@@ -59,7 +59,7 @@ export const TRANSLATIONS = {
     greetingPhrases: [
       '!⚔️ حان وقت النهوض يا {name}',
       '!🚀 حان وقت الإنجاز يا {name}',
-      '!🔥 ركز يا {name}'
+      '!🔥 ركز يا {name}',
     ],
 
     // ========================================================================
@@ -88,7 +88,7 @@ export const TRANSLATIONS = {
       theBeast: 'الوحش',
       theLegend: 'الأسطورة',
       theFocus: 'التركيز',
-      theFlame: 'اللهب'
+      theFlame: 'اللهب',
     },
 
     // ========================================================================
@@ -97,8 +97,8 @@ export const TRANSLATIONS = {
     customColor: 'لون مخصص',
     enterYourName: 'أدخل اسمك',
     english: 'English',
-    arabic: 'العربية'
-  }
+    arabic: 'العربية',
+  },
 };
 
 /**

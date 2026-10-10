@@ -8,10 +8,18 @@ import { useId } from 'react';
 
 const BrandMark = ({ size = 40, className = '', title = 'Rise' }) => {
   const shadeId = useId();
-  const a11y = title ? { role: 'img', 'aria-label': title } : { 'aria-hidden': true };
+  const a11y = title
+    ? { role: 'img', 'aria-label': title }
+    : { 'aria-hidden': true };
 
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" className={className} {...a11y}>
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 64 64"
+      className={className}
+      {...a11y}
+    >
       <defs>
         <linearGradient id={shadeId} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#ffffff" stopOpacity="0.18" />

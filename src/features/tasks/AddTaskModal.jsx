@@ -22,9 +22,15 @@ const AddTaskModal = ({ isOpen, onClose, onAddTask }) => {
   const [step, setStep] = useState('method'); // method, template, custom
   const [taskTitle, setTaskTitle] = useState('');
   const [selectedEmoji, setSelectedEmoji] = useState(DEFAULT_TASK.emoji);
-  const [selectedCategory, setSelectedCategory] = useState(DEFAULT_TASK.category);
-  const [selectedPriority, setSelectedPriority] = useState(DEFAULT_TASK.priority);
-  const [selectedTimeslot, setSelectedTimeslot] = useState(DEFAULT_TASK.timeslot);
+  const [selectedCategory, setSelectedCategory] = useState(
+    DEFAULT_TASK.category
+  );
+  const [selectedPriority, setSelectedPriority] = useState(
+    DEFAULT_TASK.priority
+  );
+  const [selectedTimeslot, setSelectedTimeslot] = useState(
+    DEFAULT_TASK.timeslot
+  );
   const [isSaving, setIsSaving] = useState(false);
 
   const resetForm = () => {
@@ -84,22 +90,33 @@ const AddTaskModal = ({ isOpen, onClose, onAddTask }) => {
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 400, mass: 0.5 }}
+            transition={{
+              type: 'spring',
+              damping: 25,
+              stiffness: 400,
+              mass: 0.5,
+            }}
             className="fixed inset-0 flex items-center justify-center z-50 p-4"
           >
-            <div className={`backdrop-blur-2xl rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border ${
-              isDark
-                ? 'bg-gradient-to-br from-black/95 via-slate-900/90 to-black/95 border-blue-500/30'
-                : 'bg-gradient-to-br from-white/95 via-slate-50/90 to-white/95 border-slate-200/80'
-            }`}>
-              <div className={`absolute inset-0 rounded-3xl pointer-events-none ${isDark ? 'bg-gradient-to-br from-white/5 via-transparent to-white/0' : 'bg-gradient-to-br from-black/5 via-transparent to-black/0'}`} />
-              
-              {/* Header */}
-              <div className={`sticky top-0 flex items-center justify-between p-8 border-b backdrop-blur-xl z-10 ${
+            <div
+              className={`backdrop-blur-2xl rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border ${
                 isDark
-                  ? 'border-blue-500/20 bg-black/70'
-                  : 'border-slate-200 bg-white/70'
-              }`}>
+                  ? 'bg-gradient-to-br from-black/95 via-slate-900/90 to-black/95 border-blue-500/30'
+                  : 'bg-gradient-to-br from-white/95 via-slate-50/90 to-white/95 border-slate-200/80'
+              }`}
+            >
+              <div
+                className={`absolute inset-0 rounded-3xl pointer-events-none ${isDark ? 'bg-gradient-to-br from-white/5 via-transparent to-white/0' : 'bg-gradient-to-br from-black/5 via-transparent to-black/0'}`}
+              />
+
+              {/* Header */}
+              <div
+                className={`sticky top-0 flex items-center justify-between p-8 border-b backdrop-blur-xl z-10 ${
+                  isDark
+                    ? 'border-blue-500/20 bg-black/70'
+                    : 'border-slate-200 bg-white/70'
+                }`}
+              >
                 <motion.h2
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -120,7 +137,9 @@ const AddTaskModal = ({ isOpen, onClose, onAddTask }) => {
                       : 'hover:bg-slate-200/70 border-slate-300 hover:border-slate-400 hover:shadow-black/10'
                   }`}
                 >
-                  <X className={`w-6 h-6 ${isDark ? 'text-blue-400 hover:text-blue-300' : 'text-slate-700 hover:text-slate-900'}`} />
+                  <X
+                    className={`w-6 h-6 ${isDark ? 'text-blue-400 hover:text-blue-300' : 'text-slate-700 hover:text-slate-900'}`}
+                  />
                 </motion.button>
               </div>
 
@@ -136,10 +155,18 @@ const AddTaskModal = ({ isOpen, onClose, onAddTask }) => {
                       exit={{ opacity: 0, x: -20 }}
                       className="space-y-5"
                     >
-                      <p className={`mb-8 text-lg font-medium tracking-wide ${isDark ? 'text-gray-300' : 'text-slate-700'}`}>How would you like to create your task?</p>
+                      <p
+                        className={`mb-8 text-lg font-medium tracking-wide ${isDark ? 'text-gray-300' : 'text-slate-700'}`}
+                      >
+                        How would you like to create your task?
+                      </p>
 
                       <motion.button
-                        whileHover={{ scale: 1.03, x: 8, boxShadow: '0 20px 40px rgba(59, 130, 246, 0.15)' }}
+                        whileHover={{
+                          scale: 1.03,
+                          x: 8,
+                          boxShadow: '0 20px 40px rgba(59, 130, 246, 0.15)',
+                        }}
                         whileTap={{ scale: 0.98 }}
                         onClick={() => setStep('template')}
                         className={`w-full p-6 rounded-2xl flex items-center justify-between transition-all shadow-lg border ${
@@ -149,14 +176,28 @@ const AddTaskModal = ({ isOpen, onClose, onAddTask }) => {
                         }`}
                       >
                         <div className="text-left">
-                          <p className={`font-bold text-lg tracking-wide ${isDark ? 'text-white' : 'text-slate-900'}`}>⚡ Quick Templates</p>
-                          <p className={`text-sm mt-1 ${isDark ? 'text-blue-200/80' : 'text-slate-600'}`}>Choose from pre-made, optimized tasks</p>
+                          <p
+                            className={`font-bold text-lg tracking-wide ${isDark ? 'text-white' : 'text-slate-900'}`}
+                          >
+                            ⚡ Quick Templates
+                          </p>
+                          <p
+                            className={`text-sm mt-1 ${isDark ? 'text-blue-200/80' : 'text-slate-600'}`}
+                          >
+                            Choose from pre-made, optimized tasks
+                          </p>
                         </div>
-                        <ChevronRight className={`w-6 h-6 ${isDark ? 'text-blue-300' : 'text-slate-700'}`} />
+                        <ChevronRight
+                          className={`w-6 h-6 ${isDark ? 'text-blue-300' : 'text-slate-700'}`}
+                        />
                       </motion.button>
 
                       <motion.button
-                        whileHover={{ scale: 1.03, x: 8, boxShadow: '0 20px 40px rgba(168, 85, 247, 0.15)' }}
+                        whileHover={{
+                          scale: 1.03,
+                          x: 8,
+                          boxShadow: '0 20px 40px rgba(168, 85, 247, 0.15)',
+                        }}
                         whileTap={{ scale: 0.98 }}
                         onClick={() => setStep('custom')}
                         className={`w-full p-6 rounded-2xl flex items-center justify-between transition-all shadow-lg border ${
@@ -166,10 +207,20 @@ const AddTaskModal = ({ isOpen, onClose, onAddTask }) => {
                         }`}
                       >
                         <div className="text-left">
-                          <p className={`font-bold text-lg tracking-wide ${isDark ? 'text-white' : 'text-slate-900'}`}>🎨 Custom Task</p>
-                          <p className={`text-sm mt-1 ${isDark ? 'text-purple-200/80' : 'text-slate-600'}`}>Create and customize from scratch</p>
+                          <p
+                            className={`font-bold text-lg tracking-wide ${isDark ? 'text-white' : 'text-slate-900'}`}
+                          >
+                            🎨 Custom Task
+                          </p>
+                          <p
+                            className={`text-sm mt-1 ${isDark ? 'text-purple-200/80' : 'text-slate-600'}`}
+                          >
+                            Create and customize from scratch
+                          </p>
                         </div>
-                        <ChevronRight className={`w-6 h-6 ${isDark ? 'text-purple-300' : 'text-slate-700'}`} />
+                        <ChevronRight
+                          className={`w-6 h-6 ${isDark ? 'text-purple-300' : 'text-slate-700'}`}
+                        />
                       </motion.button>
                     </motion.div>
                   )}
@@ -195,7 +246,11 @@ const AddTaskModal = ({ isOpen, onClose, onAddTask }) => {
                         {QUICK_TASK_TEMPLATES.map((template) => (
                           <motion.button
                             key={template.title}
-                            whileHover={{ scale: 1.08, y: -4, boxShadow: '0 16px 32px rgba(0, 0, 0, 0.4)' }}
+                            whileHover={{
+                              scale: 1.08,
+                              y: -4,
+                              boxShadow: '0 16px 32px rgba(0, 0, 0, 0.4)',
+                            }}
                             whileTap={{ scale: 0.96 }}
                             onClick={() => handleQuickTemplate(template)}
                             className={`p-5 rounded-2xl transition-all text-left shadow-lg border ${
@@ -212,9 +267,16 @@ const AddTaskModal = ({ isOpen, onClose, onAddTask }) => {
                                 {template.emoji}
                               </motion.span>
                               <div className="flex-1 min-w-0">
-                                <p className={`font-bold text-sm leading-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>{template.title}</p>
-                                <p className={`text-xs mt-1.5 flex items-center gap-1 ${isDark ? 'text-gray-400' : 'text-slate-600'}`}>
-                                  {TASK_CATEGORIES[template.category].emoji} {TASK_CATEGORIES[template.category].label}
+                                <p
+                                  className={`font-bold text-sm leading-tight ${isDark ? 'text-white' : 'text-slate-900'}`}
+                                >
+                                  {template.title}
+                                </p>
+                                <p
+                                  className={`text-xs mt-1.5 flex items-center gap-1 ${isDark ? 'text-gray-400' : 'text-slate-600'}`}
+                                >
+                                  {TASK_CATEGORIES[template.category].emoji}{' '}
+                                  {TASK_CATEGORIES[template.category].label}
                                 </p>
                               </div>
                             </div>
@@ -247,7 +309,11 @@ const AddTaskModal = ({ isOpen, onClose, onAddTask }) => {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.15 }}
                       >
-                        <label className={`block text-sm font-bold mb-3 tracking-wide ${isDark ? 'text-gray-200' : 'text-slate-800'}`}>📝 Task Title</label>
+                        <label
+                          className={`block text-sm font-bold mb-3 tracking-wide ${isDark ? 'text-gray-200' : 'text-slate-800'}`}
+                        >
+                          📝 Task Title
+                        </label>
                         <input
                           type="text"
                           value={taskTitle}
@@ -255,7 +321,9 @@ const AddTaskModal = ({ isOpen, onClose, onAddTask }) => {
                           placeholder="What do you want to accomplish?"
                           maxLength={TASK_TITLE_MAX_LENGTH}
                           aria-label="Task title"
-                          onKeyDown={(e) => e.key === 'Enter' && handleCreateTask()}
+                          onKeyDown={(e) =>
+                            e.key === 'Enter' && handleCreateTask()
+                          }
                           className={`w-full px-5 py-3.5 rounded-3xl text-base focus:outline-none focus:ring-2 transition-all shadow-lg font-medium ${
                             isDark
                               ? 'bg-gray-800/60 border border-gray-600/40 hover:border-gray-500/60 text-white placeholder-gray-500/80 focus:ring-blue-500/30 focus:shadow-blue-500/20'
@@ -271,11 +339,17 @@ const AddTaskModal = ({ isOpen, onClose, onAddTask }) => {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.15 }}
                       >
-                        <label className={`block text-sm font-bold mb-3 tracking-wide ${isDark ? 'text-gray-200' : 'text-slate-800'}`}>✨ Emoji</label>
+                        <label
+                          className={`block text-sm font-bold mb-3 tracking-wide ${isDark ? 'text-gray-200' : 'text-slate-800'}`}
+                        >
+                          ✨ Emoji
+                        </label>
                         <input
                           type="text"
                           value={selectedEmoji}
-                          onChange={(e) => setSelectedEmoji(e.target.value.slice(0, 2))}
+                          onChange={(e) =>
+                            setSelectedEmoji(e.target.value.slice(0, 2))
+                          }
                           maxLength="2"
                           aria-label="Task emoji"
                           className={`w-full px-5 py-3.5 rounded-3xl text-3xl text-center focus:outline-none focus:ring-2 transition-all shadow-lg ${
@@ -292,29 +366,39 @@ const AddTaskModal = ({ isOpen, onClose, onAddTask }) => {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.15 }}
                       >
-                        <label className={`block text-sm font-bold mb-4 tracking-wide ${isDark ? 'text-gray-200' : 'text-slate-800'}`}>📂 Category</label>
+                        <label
+                          className={`block text-sm font-bold mb-4 tracking-wide ${isDark ? 'text-gray-200' : 'text-slate-800'}`}
+                        >
+                          📂 Category
+                        </label>
                         <div className="grid grid-cols-5 gap-2.5">
-                          {Object.entries(TASK_CATEGORIES).map(([key, category]) => (
-                            <motion.button
-                              key={key}
-                              whileHover={{ scale: 1.1, y: -3 }}
-                              whileTap={{ scale: 0.93 }}
-                              transition={{ duration: 0.1 }}
-                              onClick={() => setSelectedCategory(key)}
-                              className={`p-4 rounded-2xl transition-all flex flex-col items-center gap-2 font-bold ${
-                                selectedCategory === key
-                                  ? isDark
-                                    ? 'bg-gradient-to-br from-blue-500 to-blue-600 border-2 border-blue-300 shadow-lg shadow-blue-500/40 text-white'
-                                    : 'bg-gradient-to-br from-slate-900 to-slate-800 border-2 border-slate-700 shadow-lg shadow-black/10 text-white'
-                                  : isDark
-                                    ? 'bg-gray-800/50 border border-gray-600/40 hover:border-gray-500/60 text-gray-300 hover:bg-gray-700/60'
-                                    : 'bg-white/80 border border-slate-300 hover:border-slate-400 text-slate-700 hover:bg-white'
-                              }`}
-                            >
-                              <span className="text-2xl">{category.emoji}</span>
-                              <span className="text-xs text-center leading-tight">{category.label}</span>
-                            </motion.button>
-                          ))}
+                          {Object.entries(TASK_CATEGORIES).map(
+                            ([key, category]) => (
+                              <motion.button
+                                key={key}
+                                whileHover={{ scale: 1.1, y: -3 }}
+                                whileTap={{ scale: 0.93 }}
+                                transition={{ duration: 0.1 }}
+                                onClick={() => setSelectedCategory(key)}
+                                className={`p-4 rounded-2xl transition-all flex flex-col items-center gap-2 font-bold ${
+                                  selectedCategory === key
+                                    ? isDark
+                                      ? 'bg-gradient-to-br from-blue-500 to-blue-600 border-2 border-blue-300 shadow-lg shadow-blue-500/40 text-white'
+                                      : 'bg-gradient-to-br from-slate-900 to-slate-800 border-2 border-slate-700 shadow-lg shadow-black/10 text-white'
+                                    : isDark
+                                      ? 'bg-gray-800/50 border border-gray-600/40 hover:border-gray-500/60 text-gray-300 hover:bg-gray-700/60'
+                                      : 'bg-white/80 border border-slate-300 hover:border-slate-400 text-slate-700 hover:bg-white'
+                                }`}
+                              >
+                                <span className="text-2xl">
+                                  {category.emoji}
+                                </span>
+                                <span className="text-xs text-center leading-tight">
+                                  {category.label}
+                                </span>
+                              </motion.button>
+                            )
+                          )}
                         </div>
                       </motion.div>
 
@@ -324,33 +408,55 @@ const AddTaskModal = ({ isOpen, onClose, onAddTask }) => {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.15 }}
                       >
-                        <label className={`block text-sm font-bold mb-4 tracking-wide ${isDark ? 'text-gray-200' : 'text-slate-800'}`}>⚡ Priority</label>
+                        <label
+                          className={`block text-sm font-bold mb-4 tracking-wide ${isDark ? 'text-gray-200' : 'text-slate-800'}`}
+                        >
+                          ⚡ Priority
+                        </label>
                         <div className="grid grid-cols-3 gap-3">
-                          {Object.entries(TASK_PRIORITIES).map(([key, priority]) => (
-                            <motion.button
-                              key={key}
-                              whileHover={{ scale: 1.1, y: -3 }}
-                              whileTap={{ scale: 0.93 }}
-                              transition={{ duration: 0.1 }}
-                              onClick={() => setSelectedPriority(key)}
-                              className={`p-4 rounded-2xl transition-all flex flex-col items-center gap-2.5 font-bold border-2 ${
-                                selectedPriority === key
-                                  ? `shadow-lg`
-                                  : isDark
-                                    ? 'bg-gray-800/50 border-gray-600/40 hover:border-gray-500/60 text-gray-300 hover:bg-gray-700/60'
-                                    : 'bg-white/80 border-slate-300 hover:border-slate-400 text-slate-700 hover:bg-white'
-                              }`}
-                              style={{
-                                backgroundColor: selectedPriority === key ? `${priority.color}40` : undefined,
-                                borderColor: selectedPriority === key ? priority.color : undefined,
-                                boxShadow: selectedPriority === key ? `0 8px 16px ${priority.color}30` : undefined,
-                                color: selectedPriority === key ? priority.color : undefined
-                              }}
-                            >
-                              <span className="text-2xl">{priority.emoji}</span>
-                              <span className="text-xs text-center leading-tight">{priority.label}</span>
-                            </motion.button>
-                          ))}
+                          {Object.entries(TASK_PRIORITIES).map(
+                            ([key, priority]) => (
+                              <motion.button
+                                key={key}
+                                whileHover={{ scale: 1.1, y: -3 }}
+                                whileTap={{ scale: 0.93 }}
+                                transition={{ duration: 0.1 }}
+                                onClick={() => setSelectedPriority(key)}
+                                className={`p-4 rounded-2xl transition-all flex flex-col items-center gap-2.5 font-bold border-2 ${
+                                  selectedPriority === key
+                                    ? `shadow-lg`
+                                    : isDark
+                                      ? 'bg-gray-800/50 border-gray-600/40 hover:border-gray-500/60 text-gray-300 hover:bg-gray-700/60'
+                                      : 'bg-white/80 border-slate-300 hover:border-slate-400 text-slate-700 hover:bg-white'
+                                }`}
+                                style={{
+                                  backgroundColor:
+                                    selectedPriority === key
+                                      ? `${priority.color}40`
+                                      : undefined,
+                                  borderColor:
+                                    selectedPriority === key
+                                      ? priority.color
+                                      : undefined,
+                                  boxShadow:
+                                    selectedPriority === key
+                                      ? `0 8px 16px ${priority.color}30`
+                                      : undefined,
+                                  color:
+                                    selectedPriority === key
+                                      ? priority.color
+                                      : undefined,
+                                }}
+                              >
+                                <span className="text-2xl">
+                                  {priority.emoji}
+                                </span>
+                                <span className="text-xs text-center leading-tight">
+                                  {priority.label}
+                                </span>
+                              </motion.button>
+                            )
+                          )}
                         </div>
                       </motion.div>
 
@@ -360,29 +466,37 @@ const AddTaskModal = ({ isOpen, onClose, onAddTask }) => {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.15 }}
                       >
-                        <label className={`block text-sm font-bold mb-4 tracking-wide ${isDark ? 'text-gray-200' : 'text-slate-800'}`}>🕐 Time Slot</label>
+                        <label
+                          className={`block text-sm font-bold mb-4 tracking-wide ${isDark ? 'text-gray-200' : 'text-slate-800'}`}
+                        >
+                          🕐 Time Slot
+                        </label>
                         <div className="grid grid-cols-4 gap-3">
-                          {Object.entries(TASK_TIMESLOTS).map(([value, slot]) => ({ value, ...slot })).map((slot) => (
-                            <motion.button
-                              key={slot.value}
-                              whileHover={{ scale: 1.1, y: -3 }}
-                              whileTap={{ scale: 0.93 }}
-                              transition={{ duration: 0.1 }}
-                              onClick={() => setSelectedTimeslot(slot.value)}
-                              className={`p-4 rounded-2xl transition-all flex flex-col items-center gap-2 font-bold ${
-                                selectedTimeslot === slot.value
-                                  ? isDark
-                                    ? 'bg-gradient-to-br from-blue-500 to-blue-600 border-2 border-blue-300 shadow-lg shadow-blue-500/40 text-white'
-                                    : 'bg-gradient-to-br from-slate-900 to-slate-800 border-2 border-slate-700 shadow-lg shadow-black/10 text-white'
-                                  : isDark
-                                    ? 'bg-gray-800/50 border border-gray-600/40 hover:border-gray-500/60 text-gray-300 hover:bg-gray-700/60'
-                                    : 'bg-white/80 border border-slate-300 hover:border-slate-400 text-slate-700 hover:bg-white'
-                              }`}
-                            >
-                              <span className="text-2xl">{slot.emoji}</span>
-                              <span className="text-xs text-center leading-tight font-bold">{slot.label}</span>
-                            </motion.button>
-                          ))}
+                          {Object.entries(TASK_TIMESLOTS)
+                            .map(([value, slot]) => ({ value, ...slot }))
+                            .map((slot) => (
+                              <motion.button
+                                key={slot.value}
+                                whileHover={{ scale: 1.1, y: -3 }}
+                                whileTap={{ scale: 0.93 }}
+                                transition={{ duration: 0.1 }}
+                                onClick={() => setSelectedTimeslot(slot.value)}
+                                className={`p-4 rounded-2xl transition-all flex flex-col items-center gap-2 font-bold ${
+                                  selectedTimeslot === slot.value
+                                    ? isDark
+                                      ? 'bg-gradient-to-br from-blue-500 to-blue-600 border-2 border-blue-300 shadow-lg shadow-blue-500/40 text-white'
+                                      : 'bg-gradient-to-br from-slate-900 to-slate-800 border-2 border-slate-700 shadow-lg shadow-black/10 text-white'
+                                    : isDark
+                                      ? 'bg-gray-800/50 border border-gray-600/40 hover:border-gray-500/60 text-gray-300 hover:bg-gray-700/60'
+                                      : 'bg-white/80 border border-slate-300 hover:border-slate-400 text-slate-700 hover:bg-white'
+                                }`}
+                              >
+                                <span className="text-2xl">{slot.emoji}</span>
+                                <span className="text-xs text-center leading-tight font-bold">
+                                  {slot.label}
+                                </span>
+                              </motion.button>
+                            ))}
                         </div>
                       </motion.div>
 
@@ -407,7 +521,10 @@ const AddTaskModal = ({ isOpen, onClose, onAddTask }) => {
                           Cancel
                         </motion.button>
                         <motion.button
-                          whileHover={{ scale: 1.05, boxShadow: '0 20px 40px rgba(59, 130, 246, 0.3)' }}
+                          whileHover={{
+                            scale: 1.05,
+                            boxShadow: '0 20px 40px rgba(59, 130, 246, 0.3)',
+                          }}
                           whileTap={{ scale: 0.95 }}
                           transition={{ duration: 0.1 }}
                           onClick={handleCreateTask}

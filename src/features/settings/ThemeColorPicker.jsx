@@ -14,7 +14,9 @@ const ThemeColorPicker = ({ selectedColor, onColorSelect }) => (
           key={key}
           onClick={() => onColorSelect(key)}
           className={`w-12 h-12 rounded-full transition-shadow ${
-            selected ? 'ring-2 ring-offset-2 ring-slate-900 dark:ring-white ring-offset-transparent' : ''
+            selected
+              ? 'ring-2 ring-offset-2 ring-slate-900 dark:ring-white ring-offset-transparent'
+              : ''
           }`}
           style={{
             backgroundColor: primary,
@@ -26,7 +28,12 @@ const ThemeColorPicker = ({ selectedColor, onColorSelect }) => (
           aria-label={`Use ${key} accent color`}
           aria-pressed={selected}
         >
-          {selected && <span className="block w-3 h-3 bg-white rounded-full mx-auto" aria-hidden="true" />}
+          {selected && (
+            <span
+              className="block w-3 h-3 bg-white rounded-full mx-auto"
+              aria-hidden="true"
+            />
+          )}
         </motion.button>
       );
     })}

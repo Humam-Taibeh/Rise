@@ -11,6 +11,8 @@ export const createLogger = (module) => ({
   debug: (message, data) => {
     if (DEBUG) console.debug(prefix('DEBUG', module), message, data ?? '');
   },
-  warn: (message, data) => console.warn(prefix('WARN', module), message, data ?? ''),
-  error: (message, error) => console.error(prefix('ERROR', module), message, error ?? ''),
+  warn: (message, data) =>
+    console.warn(prefix('WARN', module), message, data ?? ''),
+  error: (message, error) =>
+    console.error(prefix('ERROR', module), message, error ?? ''),
 });
