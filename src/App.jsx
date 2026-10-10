@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { supabase } from './supabaseClient'
-import ErrorBoundary from './components/ErrorBoundary'
-import { ThemeProvider } from './contexts/ThemeContext'
-// import Auth from './pages/Auth'
-import Auth from './pages/AuthSplit'
-import Dashboard from './pages/Dashboard'
+import { supabase } from './lib/supabaseClient.js'
+import ErrorBoundary from './components/ErrorBoundary.jsx'
+import { ThemeProvider } from './theme/ThemeContext.jsx'
+import Auth from './features/auth/AuthPage.jsx'
+import Dashboard from './features/dashboard/DashboardPage.jsx'
 
 const DEBUG = false // Set to true for development console logs
 
@@ -58,7 +57,7 @@ function App() {
               transition={{ duration: 0.4, ease: "easeInOut" }}
               style={{ width: "100%", height: "100%" }}
             >
-              <Dashboard user={user} displayName={displayName} />
+              <DashboardPage user={user} displayName={displayName} />
             </motion.div>
           ) : (
             <motion.div
@@ -69,7 +68,7 @@ function App() {
               transition={{ duration: 0.4, ease: "easeInOut" }}
               style={{ width: "100%", height: "100%" }}
             >
-              <Auth />
+              <AuthPage />
             </motion.div>
           )}
         </AnimatePresence>
