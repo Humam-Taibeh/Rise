@@ -14,11 +14,11 @@
   <img alt="React 18" src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white" />
   <img alt="Vite 6" src="https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white" />
   <img alt="Tailwind CSS 3" src="https://img.shields.io/badge/Tailwind_CSS-3-38BDF8?logo=tailwindcss&logoColor=white" />
-  <img alt="Supabase" src="https://img.shields.io/badge/Supabase-Auth_%2B_Postgres-3FCF8E?logo=supabase&logoColor=white" />
+  <img alt="Firebase" src="https://img.shields.io/badge/Firebase-Auth_%2B_Firestore-FFCA28?logo=firebase&logoColor=black" />
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg" /></a>
 </p>
 
-<!-- Live demo: re-add the link once Vercel Deployment Protection is turned off for the production URL.
+<!-- Live demo: add the link here once the Vercel deployment is public.
 ### 🔗 [Live demo](https://rise-app-three.vercel.app/)
 -->
 
@@ -28,7 +28,7 @@
 
 ## Features
 
-- **Accounts** — email/password sign-up and sign-in, Google sign-in, and password reset by email (Supabase Auth).
+- **Accounts** — sign up and sign in with email and password or with Google, and reset a forgotten password by email (Firebase Authentication).
 - **Tasks** — create, edit and delete tasks with an emoji, category, priority, time slot and status (in progress, completed, missed). Quick templates for common tasks.
 - **Search and filters** — by title, status, category and time slot.
 - **Analytics** — totals, completion rate, and breakdowns by category and priority.
@@ -43,88 +43,102 @@
 
 ## Tech stack
 
-| Layer   | Choice                                                                          |
-| ------- | ------------------------------------------------------------------------------- |
-| UI      | React 18, Tailwind CSS 3, Framer Motion, Lucide icons                           |
-| Build   | Vite 6                                                                          |
-| Backend | Supabase: Auth and Postgres with Row Level Security                             |
-| Quality | ESLint, Vitest, PGlite (in-process Postgres for database tests), GitHub Actions |
+| Layer   | Choice                                                                   |
+| ------- | ------------------------------------------------------------------------ |
+| UI      | React 18, Tailwind CSS 3, Framer Motion, Lucide icons                    |
+| Build   | Vite 6                                                                   |
+| Backend | Firebase Authentication and Cloud Firestore, protected by security rules |
+| Quality | ESLint, Prettier, Vitest, Firebase Emulator Suite, GitHub Actions        |
 
 ## How the data is protected
 
-All data lives in three tables: `tasks`, `user_settings` and `user_profile`. Row Level Security is enabled on each, with a single policy that lets a signed-in user read and write **only their own rows**; anonymous requests see nothing. A trigger creates the settings and profile rows when a user signs up, and `CHECK` constraints reject values the app does not support.
+Each user's data lives under `users/{uid}`: one document with their settings and streak, and a `tasks` subcollection. The [Firestore security rules](firestore.rules) allow a signed-in user to read and write **only their own documents**, deny everything to signed-out visitors, and validate every write (allowed values, field names, text lengths, server timestamps).
 
-The browser only ever holds the public _anon_ key. Access control is enforced by the database policies, not by the client.
+The Firebase web config in `.env` identifies the project and is safe to ship to the browser; access is enforced by the rules, not by keeping the config secret.
 
-These guarantees are covered by tests that run the real migrations against Postgres and try to read, change, delete and create other users' data — see [`supabase/tests/database.test.js`](supabase/tests/database.test.js).
+The rules are covered by tests that run against the Firestore emulator and try to read, change, delete and create other users' data — see [`tests/firestore.rules.test.js`](tests/firestore.rules.test.js).
 
 ## Getting started
 
-**Requirements:** Node.js 22.12 or newer, and a [Supabase](https://supabase.com) project.
+**Requirements:** Node.js 22.12 or newer. Java 21 or newer is needed only for the Firebase emulators (`npm run dev:local` and `npm run test:rules`).
 
-1. **Install dependencies**
+```bash
+npm install
+```
 
-   ```bash
-   npm install
-   ```
+### Try it locally without a Firebase project
 
-2. **Configure environment variables**
+```bash
+npm run dev:local
+```
+
+This starts local Firebase emulators and the app at http://localhost:5173. Sign up with any email and password; the emulator UI at http://localhost:4000 shows the stored data. Everything is discarded when you stop it.
+
+### Connect a real Firebase project
+
+1. In the [Firebase console](https://console.firebase.google.com), create a project.
+2. **Authentication → Sign-in method:** enable **Email/Password** and **Google**.
+3. **Firestore Database:** create a database (production mode).
+4. **Firestore → Rules:** replace the rules with the contents of [`firestore.rules`](firestore.rules) and publish. (Or, with the Firebase CLI: `npx firebase deploy --only firestore:rules --project <your-project-id>`.)
+5. **Project settings → General → Your apps:** add a Web app and copy its config.
+6. Create your `.env`:
 
    ```bash
    cp .env.example .env
    ```
 
-   Fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from _Project Settings → API_ in Supabase. Without them the app shows setup instructions instead of starting.
+   and fill in the four `VITE_FIREBASE_*` values.
 
-3. **Create the database schema** — run the files in [`supabase/migrations`](supabase/migrations) in filename order, either with the [Supabase CLI](https://supabase.com/docs/guides/cli) (`supabase link` then `supabase db push`) or by pasting each file into the Supabase SQL editor.
-
-   If your database was created with the old root-level SQL scripts from earlier versions of this repo, run the same migrations: they rename the old columns and keep your data.
-
-4. **Configure Supabase Auth** (_Authentication → URL Configuration_): add your local and deployed URLs (for example `http://localhost:5173`) to **Redirect URLs** so email confirmation and password-reset links return to the app. To use Google sign-in, enable the Google provider under _Authentication → Providers_.
-
-5. **Run the app**
+7. Run the app:
 
    ```bash
    npm run dev
    ```
 
+### Deploy to Vercel
+
+1. Import the GitHub repository in Vercel (the Vite preset is detected automatically).
+2. Under **Settings → Environment Variables**, add the four `VITE_FIREBASE_*` values from your `.env`, then redeploy.
+3. In Firebase, **Authentication → Settings → Authorized domains**, add your Vercel domain so Google sign-in works there.
+
 ## Scripts
 
-| Command           | What it does                           |
-| ----------------- | -------------------------------------- |
-| `npm run dev`     | Start the development server           |
-| `npm run build`   | Production build into `dist/`          |
-| `npm run preview` | Serve the production build locally     |
-| `npm run lint`    | ESLint with zero warnings allowed      |
-| `npm test`        | Unit tests and database tests (Vitest) |
-| `npm run format`  | Format the code with Prettier          |
+| Command              | What it does                                         |
+| -------------------- | ---------------------------------------------------- |
+| `npm run dev`        | Start the app against the Firebase project in `.env` |
+| `npm run dev:local`  | Start the app against local Firebase emulators       |
+| `npm run build`      | Production build into `dist/`                        |
+| `npm run preview`    | Serve the production build locally                   |
+| `npm run lint`       | ESLint with zero warnings allowed                    |
+| `npm test`           | Unit tests                                           |
+| `npm run test:rules` | Firestore security-rules tests (starts the emulator) |
+| `npm run test:all`   | Both of the above                                    |
+| `npm run format`     | Format the code with Prettier                        |
 
 ## Project structure
 
 ```
 src/
 ├── features/
-│   ├── auth/        sign-in, sign-up and password reset screens
+│   ├── auth/        sign-in, sign-up and password reset
 │   ├── dashboard/   main screen and header
 │   ├── tasks/       task data hook, cards, dialogs, filters, analytics
 │   ├── streak/      streak rules, levels and the streak hub
 │   └── settings/    settings hook and dialog
 ├── components/      shared UI (brand mark, error boundary, background)
-├── lib/             Supabase client, dates, colors, storage, logging
+├── lib/             Firebase setup, dates, colors, storage, logging
 ├── theme/           dark/light mode and accent color
 ├── i18n/            English and Arabic strings
 └── config/          app-wide defaults
-supabase/
-├── migrations/      database schema, policies, triggers and constraints
-└── tests/           migration and Row Level Security tests
+tests/               Firestore security-rules tests
+firestore.rules      database access rules
+firebase.json        Firebase CLI and emulator configuration
 ```
 
 ## Testing
 
-`npm test` runs:
-
-- **Unit tests** for the streak rules (consecutive days, weekly recovery, week and year boundaries), date handling, task filtering, accent colors, and the mapping between app settings and database columns.
-- **Database tests** that apply every migration to an in-process Postgres (PGlite), both on an empty database and on one created by the old schema, and verify Row Level Security, constraints and triggers.
+- `npm test` — unit tests for the streak rules (consecutive days, weekly recovery, week and year boundaries), date handling, task filtering, accent colors, settings storage and auth error messages. They also check that the values the app writes match the ones `firestore.rules` accepts.
+- `npm run test:rules` — runs the security rules in the Firestore emulator and verifies that users cannot access each other's data and that invalid writes are rejected.
 
 The React components are not covered by automated tests.
 

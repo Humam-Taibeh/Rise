@@ -1,10 +1,11 @@
 /**
- * Loads the user's streak from `user_profile` and records daily activity.
+ * Loads the user's streak from the `streak` map of users/{uid} and records
+ * daily activity.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { supabase } from '../../lib/supabaseClient.js';
-import { DB_TABLES } from '../../config/app.js';
+import { doc, getDoc, setDoc } from 'firebase/firestore/lite';
+import { db } from '../../lib/firebase.js';
 import { createLogger } from '../../lib/logger.js';
 import { toLocalISODate } from '../../lib/date.js';
 import { currentStreak, recordActivity } from './streak.js';
@@ -13,10 +14,16 @@ const logger = createLogger('useStreak');
 
 const EMPTY = { streak: 0, lastActivityDate: null, recoveryAvailable: true };
 
-const fromRow = (row) => ({
-  streak: row.streak ?? 0,
-  lastActivityDate: row.last_activity_date ?? null,
-  recoveryAvailable: row.streak_recovery_available ?? true,
+const fromStored = (s) => ({
+  streak: s?.count ?? 0,
+  lastActivityDate: s?.lastActivityDate ?? null,
+  recoveryAvailable: s?.recoveryAvailable ?? true,
+});
+
+const toStored = (state) => ({
+  count: state.streak,
+  lastActivityDate: state.lastActivityDate,
+  recoveryAvailable: state.recoveryAvailable,
 });
 
 export const useStreak = (user) => {
@@ -32,18 +39,14 @@ export const useStreak = (user) => {
     let cancelled = false;
 
     (async () => {
-      const { data, error } = await supabase
-        .from(DB_TABLES.profile)
-        .select('streak, last_activity_date, streak_recovery_available')
-        .eq('user_id', user.id)
-        .maybeSingle();
-
-      if (cancelled) return;
-      if (error) {
-        logger.error('load streak', error);
-        return;
+      try {
+        const snapshot = await getDoc(doc(db, 'users', user.uid));
+        if (!cancelled && snapshot.data()?.streak) {
+          setState(fromStored(snapshot.data().streak));
+        }
+      } catch (err) {
+        logger.error('load streak', err);
       }
-      if (data) setState(fromRow(data));
     })();
 
     return () => {
@@ -66,18 +69,14 @@ export const useStreak = (user) => {
     stateRef.current = updated;
     setState(updated);
 
-    const { error } = await supabase.from(DB_TABLES.profile).upsert(
-      {
-        user_id: user.id,
-        streak: next.streak,
-        last_activity_date: next.lastActivityDate,
-        streak_recovery_available: next.recoveryAvailable,
-      },
-      { onConflict: 'user_id' }
-    );
-
-    if (error) {
-      logger.error('save streak', error);
+    try {
+      await setDoc(
+        doc(db, 'users', user.uid),
+        { streak: toStored(updated) },
+        { merge: true }
+      );
+    } catch (err) {
+      logger.error('save streak', err);
       stateRef.current = previous;
       setState(previous);
     }

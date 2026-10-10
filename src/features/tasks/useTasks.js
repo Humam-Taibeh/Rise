@@ -1,15 +1,38 @@
 /**
- * Task CRUD against Supabase with optimistic updates. Every optimistic
- * change is rolled back if the database rejects it.
+ * Task CRUD against Firestore (users/{uid}/tasks) with optimistic updates.
+ * Every optimistic change is rolled back if the write is rejected.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { supabase } from '../../lib/supabaseClient.js';
-import { DB_TABLES } from '../../config/app.js';
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  getDocs,
+  orderBy,
+  query,
+  serverTimestamp,
+  updateDoc,
+} from 'firebase/firestore/lite';
+import { db } from '../../lib/firebase.js';
 import { createLogger } from '../../lib/logger.js';
 import { DEFAULT_TASK } from './taskConfig.js';
 
 const logger = createLogger('useTasks');
+
+const tasksOf = (uid) => collection(db, 'users', uid, 'tasks');
+
+/** Firestore document -> plain task object used by the UI. */
+const fromDoc = (snapshot) => {
+  const data = snapshot.data();
+  return {
+    id: snapshot.id,
+    ...data,
+    createdAt: data.createdAt?.toDate?.().toISOString() ?? null,
+    updatedAt: data.updatedAt?.toDate?.().toISOString() ?? null,
+  };
+};
 
 export const useTasks = (user) => {
   const [tasks, setTasks] = useState([]);
@@ -33,18 +56,15 @@ export const useTasks = (user) => {
       setTasks([]);
       return;
     }
-    const { data, error: err } = await supabase
-      .from(DB_TABLES.tasks)
-      .select('*')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: true });
-
-    if (err) {
+    try {
+      const snapshot = await getDocs(
+        query(tasksOf(user.uid), orderBy('createdAt', 'asc'))
+      );
+      setTasks(snapshot.docs.map(fromDoc));
+    } catch (err) {
       logger.error('load tasks', err);
       setError('Could not load your tasks. Please refresh the page.');
-      return;
     }
-    setTasks(data);
   }, [user]);
 
   const addTask = useCallback(
@@ -52,7 +72,6 @@ export const useTasks = (user) => {
       const title = fields.title?.trim();
       if (!user || !title) return false;
 
-      const tempId = `temp-${Date.now()}`;
       const draft = {
         title,
         emoji: fields.emoji || DEFAULT_TASK.emoji,
@@ -61,20 +80,27 @@ export const useTasks = (user) => {
         category: fields.category || DEFAULT_TASK.category,
         priority: fields.priority || DEFAULT_TASK.priority,
       };
-      setTasks((prev) => [...prev, { id: tempId, ...draft }]);
+      const tempId = `temp-${Date.now()}`;
+      const now = new Date().toISOString();
+      setTasks((prev) => [
+        ...prev,
+        { id: tempId, ...draft, createdAt: now, updatedAt: now },
+      ]);
 
-      const { data, error: err } = await supabase
-        .from(DB_TABLES.tasks)
-        .insert({ user_id: user.id, ...draft })
-        .select()
-        .single();
-
-      if (err) {
+      try {
+        const ref = await addDoc(tasksOf(user.uid), {
+          ...draft,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        setTasks((prev) =>
+          prev.map((t) => (t.id === tempId ? { ...t, id: ref.id } : t))
+        );
+        return true;
+      } catch (err) {
         setTasks((prev) => prev.filter((t) => t.id !== tempId));
         return fail('add the task', err);
       }
-      setTasks((prev) => prev.map((t) => (t.id === tempId ? data : t)));
-      return true;
     },
     [user, fail]
   );
@@ -88,18 +114,18 @@ export const useTasks = (user) => {
         prev.map((t) => (t.id === taskId ? { ...t, ...updates } : t))
       );
 
-      const { error: err } = await supabase
-        .from(DB_TABLES.tasks)
-        .update(updates)
-        .eq('id', taskId)
-        .eq('user_id', user.id);
-
-      if (err) {
-        if (previous)
+      try {
+        await updateDoc(doc(tasksOf(user.uid), taskId), {
+          ...updates,
+          updatedAt: serverTimestamp(),
+        });
+        return true;
+      } catch (err) {
+        if (previous) {
           setTasks((prev) => prev.map((t) => (t.id === taskId ? previous : t)));
+        }
         return fail('save the task', err);
       }
-      return true;
     },
     [user, fail]
   );
@@ -112,13 +138,10 @@ export const useTasks = (user) => {
       const removed = tasksRef.current[index];
       setTasks((prev) => prev.filter((t) => t.id !== taskId));
 
-      const { error: err } = await supabase
-        .from(DB_TABLES.tasks)
-        .delete()
-        .eq('id', taskId)
-        .eq('user_id', user.id);
-
-      if (err) {
+      try {
+        await deleteDoc(doc(tasksOf(user.uid), taskId));
+        return true;
+      } catch (err) {
         if (removed) {
           setTasks((prev) => {
             const next = [...prev];
@@ -128,7 +151,6 @@ export const useTasks = (user) => {
         }
         return fail('delete the task', err);
       }
-      return true;
     },
     [user, fail]
   );

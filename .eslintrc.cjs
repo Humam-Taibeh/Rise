@@ -20,11 +20,11 @@ module.exports = {
   },
   overrides: [
     {
-      files: ['*.config.js', '.eslintrc.cjs', 'supabase/**/*.js'],
+      files: ['*.config.js', '.eslintrc.cjs'],
       env: { node: true },
     },
     {
-      files: ['**/*.test.{js,jsx}'],
+      files: ['**/*.test.{js,jsx}', 'src/test/**/*.js'],
       env: { node: true },
     },
   ],

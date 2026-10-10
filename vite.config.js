@@ -11,14 +11,17 @@ export default defineConfig({
         manualChunks: {
           react: ['react', 'react-dom'],
           motion: ['framer-motion'],
-          supabase: ['@supabase/supabase-js'],
+          firebase: [
+            'firebase/app',
+            'firebase/auth',
+            'firebase/firestore/lite',
+          ],
         },
       },
     },
   },
   test: {
-    include: ['src/**/*.test.{js,jsx}', 'supabase/**/*.test.js'],
-    // The database tests boot an in-process Postgres (PGlite) per suite.
+    // Security-rules tests talk to the Firestore emulator (npm run test:rules).
     testTimeout: 30_000,
   },
 });
