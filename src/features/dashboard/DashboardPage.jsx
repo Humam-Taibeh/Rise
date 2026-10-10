@@ -6,7 +6,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus } from 'lucide-react';
-import { supabase } from '../../lib/supabaseClient.js';
+import { signOut } from 'firebase/auth';
+import { auth } from '../../lib/firebase.js';
 import { clearSettings } from '../../lib/storage.js';
 import { APP_INFO } from '../../config/app.js';
 import { getGreetingPhrase } from '../../i18n/translations.js';
@@ -71,7 +72,10 @@ const DashboardPage = ({ user }) => {
   }, [settings.themeColor, settings.customColor, setAccent]);
 
   const displayName =
-    settings.displayName || user.email?.split('@')[0] || 'friend';
+    settings.displayName ||
+    user.displayName ||
+    user.email?.split('@')[0] ||
+    'friend';
   const language = settings.language;
 
   // Pick a new greeting only when the name or language changes.
@@ -115,7 +119,7 @@ const DashboardPage = ({ user }) => {
           category,
           priority,
           timeslot,
-          created_at,
+          createdAt,
         }) => ({
           title,
           emoji,
@@ -123,7 +127,7 @@ const DashboardPage = ({ user }) => {
           category,
           priority,
           timeslot,
-          created_at,
+          createdAt,
         })
       ),
     };
@@ -139,7 +143,7 @@ const DashboardPage = ({ user }) => {
 
   const handleLogout = async () => {
     clearSettings();
-    await supabase.auth.signOut();
+    await signOut(auth);
   };
 
   return (

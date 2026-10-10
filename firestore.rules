@@ -1,0 +1,74 @@
+rules_version = '2';
+
+// Rise data model
+//   users/{uid}                 { settings: {...}, streak: {...} }
+//   users/{uid}/tasks/{taskId}  { title, emoji, status, category, priority,
+//                                 timeslot, createdAt, updatedAt }
+//
+// Every document is readable and writable only by the signed-in user who
+// owns it, and every write is validated. Anything not matched is denied.
+// The value lists below mirror src/features/tasks/taskConfig.js and
+// src/config/app.js (a unit test keeps them in sync).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function validSettings(s) {
+      return s is map
+        && s.keys().hasOnly(['displayName', 'uiScale', 'language', 'themeColor', 'customColor', 'themeMode'])
+        && (!('displayName' in s) || (s.displayName is string && s.displayName.size() <= 50))
+        && (!('uiScale' in s) || s.uiScale in ['small', 'medium', 'large'])
+        && (!('language' in s) || s.language in ['en', 'ar'])
+        && (!('themeColor' in s) || s.themeColor in ['red', 'purple', 'blue', 'orange', 'green', 'pink', 'cyan', 'indigo', 'custom'])
+        && (!('customColor' in s) || (s.customColor is string && s.customColor.matches('^#[0-9a-fA-F]{6}$')))
+        && (!('themeMode' in s) || s.themeMode in ['dark', 'light']);
+    }
+
+    function validStreak(s) {
+      return s is map
+        && s.keys().hasOnly(['count', 'lastActivityDate', 'recoveryAvailable'])
+        && (!('count' in s) || (s.count is int && s.count >= 0))
+        && (!('lastActivityDate' in s) || s.lastActivityDate == null
+            || (s.lastActivityDate is string && s.lastActivityDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
+        && (!('recoveryAvailable' in s) || s.recoveryAvailable is bool);
+    }
+
+    function validUser(d) {
+      return d.keys().hasOnly(['settings', 'streak'])
+        && (!('settings' in d) || validSettings(d.settings))
+        && (!('streak' in d) || validStreak(d.streak));
+    }
+
+    function validTask(t) {
+      return t.keys().hasOnly(['title', 'emoji', 'status', 'category', 'priority', 'timeslot', 'createdAt', 'updatedAt'])
+        && t.keys().hasAll(['title', 'status', 'category', 'priority', 'timeslot', 'createdAt', 'updatedAt'])
+        && t.title is string && t.title.trim().size() >= 1 && t.title.size() <= 200
+        && (!('emoji' in t) || (t.emoji is string && t.emoji.size() <= 16))
+        && t.status in ['processing', 'completed', 'missed']
+        && t.category in ['work', 'health', 'learning', 'personal', 'other']
+        && t.priority in ['low', 'medium', 'high']
+        && t.timeslot in ['morning', 'daytime', 'night', 'all']
+        && t.createdAt is timestamp
+        && t.updatedAt == request.time;
+    }
+
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validUser(request.resource.data);
+
+      match /tasks/{taskId} {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && validTask(request.resource.data)
+          && request.resource.data.createdAt == request.time;
+        allow update: if isOwner(uid)
+          && validTask(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt;
+      }
+    }
+  }
+}

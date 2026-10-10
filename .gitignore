@@ -6,15 +6,16 @@ dist/
 dist-ssr/
 coverage/
 
-# Environment files (secrets). Only the template is committed.
+# Environment files. Only the template and the emulator config (no secrets) are committed.
 .env
 .env.*
 !.env.example
+!.env.emulator
 *.local
 
-# Supabase CLI local state
-supabase/.branches/
-supabase/.temp/
+# Firebase CLI and emulator state
+.firebase/
+firebase-export-*/
 
 # Vercel
 .vercel/

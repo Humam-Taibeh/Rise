@@ -1,43 +1,34 @@
 /**
  * User settings: cached in localStorage for instant startup, synced to the
- * `user_settings` table (snake_case columns) for cross-device persistence.
+ * `settings` map of users/{uid} in Firestore for cross-device persistence.
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabaseClient.js';
-import { DB_TABLES, DEFAULT_SETTINGS } from '../../config/app.js';
+import { doc, getDoc, setDoc } from 'firebase/firestore/lite';
+import { db } from '../../lib/firebase.js';
+import { DEFAULT_SETTINGS } from '../../config/app.js';
 import { createLogger } from '../../lib/logger.js';
 import { loadSettings, saveSettings } from '../../lib/storage.js';
 
 const logger = createLogger('useSettings');
 
-const COLUMNS = {
-  displayName: 'display_name',
-  uiScale: 'ui_scale',
-  language: 'language',
-  themeColor: 'theme_color',
-  customColor: 'custom_color',
-  themeMode: 'theme_mode',
-};
+const KEYS = Object.keys(DEFAULT_SETTINGS);
 
-/** App settings object -> user_settings row fields. */
-export const toRow = (settings) =>
+/** Keep only known keys; trim the display name. Used before every write. */
+export const toStored = (patch) =>
   Object.fromEntries(
-    Object.entries(settings)
-      .filter(([key]) => key in COLUMNS)
+    Object.entries(patch)
+      .filter(([key]) => KEYS.includes(key))
       .map(([key, value]) => [
-        COLUMNS[key],
-        key === 'displayName' ? value?.trim() || null : value,
+        key,
+        key === 'displayName' ? String(value ?? '').trim() : value,
       ])
   );
 
-/** user_settings row -> app settings object (missing values use defaults). */
-export const fromRow = (row) =>
+/** Stored settings map -> complete settings object (defaults fill gaps). */
+export const fromStored = (stored) =>
   Object.fromEntries(
-    Object.entries(COLUMNS).map(([key, column]) => [
-      key,
-      row?.[column] ?? DEFAULT_SETTINGS[key],
-    ])
+    KEYS.map((key) => [key, stored?.[key] ?? DEFAULT_SETTINGS[key]])
   );
 
 export const useSettings = (user) => {
@@ -49,21 +40,14 @@ export const useSettings = (user) => {
     let cancelled = false;
 
     (async () => {
-      const { data, error: err } = await supabase
-        .from(DB_TABLES.settings)
-        .select('*')
-        .eq('user_id', user.id)
-        .maybeSingle();
-
-      if (cancelled) return;
-      if (err) {
-        logger.error('load settings', err);
-        return;
-      }
-      if (data) {
-        const loaded = fromRow(data);
+      try {
+        const snapshot = await getDoc(doc(db, 'users', user.uid));
+        if (cancelled || !snapshot.data()?.settings) return;
+        const loaded = fromStored(snapshot.data().settings);
         saveSettings(loaded);
         setSettings(loaded);
+      } catch (err) {
+        logger.error('load settings', err);
       }
     })();
 
@@ -74,7 +58,7 @@ export const useSettings = (user) => {
 
   /**
    * Apply a partial update locally, then persist it.
-   * @returns {Promise<boolean>} whether the database accepted it
+   * @returns {Promise<boolean>} whether Firestore accepted it
    */
   const updateSettings = useCallback(
     async (patch) => {
@@ -82,20 +66,19 @@ export const useSettings = (user) => {
       saveSettings(patch);
       if (!user) return false;
 
-      const { error: err } = await supabase
-        .from(DB_TABLES.settings)
-        .upsert(
-          { user_id: user.id, ...toRow(patch) },
-          { onConflict: 'user_id' }
+      try {
+        await setDoc(
+          doc(db, 'users', user.uid),
+          { settings: toStored(patch) },
+          { merge: true }
         );
-
-      if (err) {
+        setError(null);
+        return true;
+      } catch (err) {
         logger.error('save settings', err);
         setError('Your settings could not be saved to your account.');
         return false;
       }
-      setError(null);
-      return true;
     },
     [user]
   );

@@ -1,6 +1,6 @@
 /**
- * Task vocabulary. These value sets mirror the CHECK constraints in
- * supabase/migrations/20261010000001_add_check_constraints.sql.
+ * Task vocabulary. These value sets mirror the validation in
+ * firestore.rules (taskConfig.test.js keeps them in sync).
  */
 
 export const TASK_STATUSES = {

@@ -30,9 +30,3 @@ export const THEME_COLORS = {
   cyan: { primary: '#0891b2' },
   indigo: { primary: '#6366f1' },
 };
-
-export const DB_TABLES = {
-  tasks: 'tasks',
-  settings: 'user_settings',
-  profile: 'user_profile',
-};

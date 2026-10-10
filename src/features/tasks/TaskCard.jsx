@@ -47,12 +47,8 @@ const TaskCard = ({ task, onEdit, onDelete }) => {
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: -20, scale: 0.9 }}
         transition={{ type: 'spring', damping: 22, stiffness: 320 }}
-        whileHover={{
-          y: -6,
-          scale: 1.01,
-          boxShadow: 'var(--shadow-card-hover)',
-        }}
-        className={`relative group rounded-3xl border transition-all duration-300 overflow-hidden backdrop-blur-2xl app-card ${isDark ? 'hover:border-blue-400/35' : 'hover:border-blue-300/70'}`}
+        whileHover={{ y: -6, scale: 1.01 }}
+        className={`relative group rounded-3xl border transition-all duration-300 hover:[box-shadow:var(--shadow-card-hover)] overflow-hidden backdrop-blur-2xl app-card ${isDark ? 'hover:border-blue-400/35' : 'hover:border-blue-300/70'}`}
       >
         <div
           className={`absolute inset-0 ${isDark ? 'bg-gradient-to-br from-white/5 via-transparent to-white/0' : 'bg-gradient-to-br from-white/10 via-transparent to-white/0'} pointer-events-none`}

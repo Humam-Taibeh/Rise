@@ -1,14 +1,23 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { supabase } from '../../lib/supabaseClient.js';
+import {
+  GoogleAuthProvider,
+  createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+} from 'firebase/auth';
 import { Eye, EyeOff } from 'lucide-react';
+import { auth } from '../../lib/firebase.js';
+import { authErrorMessage } from './authErrors.js';
+import { hexToRgb } from '../../lib/color.js';
 import { useTheme } from '../../theme/ThemeContext.jsx';
 import ParticlesBackground from '../../components/ParticlesBackground.jsx';
 import BrandMark from '../../components/BrandMark.jsx';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const AuthSplit = () => {
+const AuthPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -26,27 +35,16 @@ const AuthSplit = () => {
     setError('');
     setSuccessMessage('');
 
+    // On success Firebase signs the user in and App switches to the
+    // dashboard, so only failures need handling here.
     try {
       if (isSignUp) {
-        const { error } = await supabase.auth.signUp({ email, password });
-        if (error) throw error;
-        setSuccessMessage(
-          'Account created. Check your email to confirm it, then sign in.'
-        );
+        await createUserWithEmailAndPassword(auth, email, password);
       } else {
-        const { error } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
-        if (error) throw error;
+        await signInWithEmailAndPassword(auth, email, password);
       }
     } catch (err) {
-      if (err.message.includes('already registered')) {
-        setError('This email is already registered. Sign in instead.');
-      } else {
-        setError(err.message);
-      }
-    } finally {
+      setError(authErrorMessage(err));
       setLoading(false);
     }
   };
@@ -54,14 +52,11 @@ const AuthSplit = () => {
   const handleGoogleLogin = async () => {
     setSuccessMessage('');
     setError('');
+    setLoading(true);
     try {
-      setLoading(true);
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-      });
-      if (error) throw error;
+      await signInWithPopup(auth, new GoogleAuthProvider());
     } catch (err) {
-      setError(err.message);
+      setError(authErrorMessage(err));
       setLoading(false);
     }
   };
@@ -75,13 +70,12 @@ const AuthSplit = () => {
     try {
       setLoading(true);
       setError('');
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin,
-      });
-      if (error) throw error;
-      setSuccessMessage('Password reset link sent. Check your email.');
+      await sendPasswordResetEmail(auth, email);
+      setSuccessMessage(
+        'If an account exists for this email, a reset link is on its way.'
+      );
     } catch (err) {
-      setError(err.message);
+      setError(authErrorMessage(err));
       setSuccessMessage('');
     } finally {
       setLoading(false);
@@ -90,14 +84,14 @@ const AuthSplit = () => {
 
   const errorColor = isDark ? '#ff6b6b' : '#dc2626';
   const successColor = isDark ? '#51cf66' : '#059669';
+  // Framer Motion cannot interpolate CSS variables, so animated colors are
+  // concrete rgba() values derived from the current accent.
+  const [accentR, accentG, accentB] = hexToRgb(theme.primary);
+  const accent = (alpha) =>
+    `rgba(${accentR}, ${accentG}, ${accentB}, ${alpha})`;
   const getInputBorderColor = (focused) => {
-    if (focused)
-      return isDark
-        ? 'rgb(var(--accent-main) / 0.9)'
-        : 'rgb(var(--accent-main) / 0.7)';
-    return isDark
-      ? 'rgba(255, 255, 255, 0.15)'
-      : 'rgb(var(--accent-main) / 0.25)';
+    if (focused) return accent(isDark ? 0.9 : 0.7);
+    return isDark ? 'rgba(255, 255, 255, 0.15)' : accent(0.25);
   };
 
   return (
@@ -673,9 +667,9 @@ const AuthSplit = () => {
                 style={{ color: theme.primary }}
                 animate={{
                   textShadow: [
-                    '0 0 20px rgb(var(--accent-main) / 0.3)',
-                    '0 0 40px rgb(var(--accent-main) / 0.6)',
-                    '0 0 20px rgb(var(--accent-main) / 0.3)',
+                    `0 0 20px ${accent(0.3)}`,
+                    `0 0 40px ${accent(0.6)}`,
+                    `0 0 20px ${accent(0.3)}`,
                   ],
                 }}
                 transition={{
@@ -757,4 +751,4 @@ const AuthSplit = () => {
   );
 };
 
-export default AuthSplit;
+export default AuthPage;

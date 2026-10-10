@@ -1,5 +1,5 @@
-import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { allowedValues } from '../../test/rulesSource.js';
 import {
   ANY,
   DEFAULT_TASK,
@@ -98,26 +98,11 @@ describe('task vocabulary', () => {
     }
   });
 
-  it('matches the CHECK constraints in the database migration', () => {
-    const sql = fs.readFileSync(
-      new URL(
-        '../../../supabase/migrations/20261010000001_add_check_constraints.sql',
-        import.meta.url
-      ),
-      'utf8'
-    );
-    const allowed = (column) => {
-      const match = sql.match(
-        new RegExp(`check \\(${column} in \\(([^)]*)\\)\\)`)
-      );
-      return match[1]
-        .split(',')
-        .map((v) => v.trim().replace(/'/g, ''))
-        .sort();
-    };
-    expect(allowed('status')).toEqual(Object.keys(TASK_STATUSES).sort());
-    expect(allowed('category')).toEqual(Object.keys(TASK_CATEGORIES).sort());
-    expect(allowed('priority')).toEqual(Object.keys(TASK_PRIORITIES).sort());
-    expect(allowed('timeslot')).toEqual(Object.keys(TASK_TIMESLOTS).sort());
+  it('matches the value lists in firestore.rules', () => {
+    const keys = (set) => Object.keys(set).sort();
+    expect(allowedValues('t.status')).toEqual(keys(TASK_STATUSES));
+    expect(allowedValues('t.category')).toEqual(keys(TASK_CATEGORIES));
+    expect(allowedValues('t.priority')).toEqual(keys(TASK_PRIORITIES));
+    expect(allowedValues('t.timeslot')).toEqual(keys(TASK_TIMESLOTS));
   });
 });
