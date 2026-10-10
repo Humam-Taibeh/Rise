@@ -1,126 +1,92 @@
-import { useState, useCallback } from 'react';
-import { supabase } from '../../lib/supabaseClient.js';
-import { getTodayJordanString, isYesterday, getWeekNumber } from '../../lib/date.js';
-
 /**
- * Custom hook for managing streak logic
- * @param {object} initialState - Initial streak, lastActivityDate, and recovery state
- * @returns {object} Streak state and management functions
+ * Loads the user's streak from `user_profile` and records daily activity.
  */
-export const useStreak = (initialState = {}) => {
-  const {
-    streak: initialStreak = 0,
-    lastActivityDate: initialLastActivityDate = '',
-    streakRecoveryAvailable: initialRecovery = false
-  } = initialState;
 
-  const [streak, setStreak] = useState(initialStreak);
-  const [lastActivityDate, setLastActivityDate] = useState(initialLastActivityDate);
-  const [streakRecoveryAvailable, setStreakRecoveryAvailable] = useState(initialRecovery);
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { supabase } from '../../lib/supabaseClient.js';
+import { DB_TABLES } from '../../config/app.js';
+import { createLogger } from '../../lib/logger.js';
+import { toLocalISODate } from '../../lib/date.js';
+import { currentStreak, recordActivity } from './streak.js';
 
-  /**
-   * Get current level based on streak count
-   * @returns {object} Level info with name, color, and icon
-   */
-  const getCurrentLevel = useCallback(() => {
-    if (streak >= 50) return { level: 4, name: 'The Beast', color: 'text-red-500', icon: '💀' };
-    if (streak >= 22) return { level: 3, name: 'The Legend', color: 'text-purple-500', icon: '👑' };
-    if (streak >= 8) return { level: 2, name: 'The Focus', color: 'text-blue-500', icon: '🎯' };
-    return { level: 1, name: 'The Flame', color: 'text-orange-500', icon: '🔥' };
-  }, [streak]);
+const logger = createLogger('useStreak');
 
-  /**
-   * Update streak based on Jordan time
-   * @param {object} user - Supabase user object
-   * @returns {object} Updated streak info
-   */
-  const updateStreak = useCallback(async (user) => {
-    const today = getTodayJordanString();
-    
-    if (lastActivityDate === today) {
-      return { streak, updated: false };
-    }
+const EMPTY = { streak: 0, lastActivityDate: null, recoveryAvailable: true };
 
-    let newStreak = streak;
+const fromRow = (row) => ({
+  streak: row.streak ?? 0,
+  lastActivityDate: row.last_activity_date ?? null,
+  recoveryAvailable: row.streak_recovery_available ?? true,
+});
 
-    if (lastActivityDate) {
-      if (isYesterday(lastActivityDate)) {
-        // Consecutive day - increment streak
-        newStreak = streak + 1;
-      } else {
-        // Gap detected - check for weekly recovery
-        const currentWeek = getWeekNumber(new Date(today));
-        const lastWeek = getWeekNumber(new Date(lastActivityDate));
-        
-        if (currentWeek !== lastWeek) {
-          setStreakRecoveryAvailable(true);
-        }
-        newStreak = 0;
+export const useStreak = (user) => {
+  const [state, setState] = useState(EMPTY);
+  const stateRef = useRef(state);
+
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+
+  useEffect(() => {
+    if (!user) return undefined;
+    let cancelled = false;
+
+    (async () => {
+      const { data, error } = await supabase
+        .from(DB_TABLES.profile)
+        .select('streak, last_activity_date, streak_recovery_available')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (cancelled) return;
+      if (error) {
+        logger.error('load streak', error);
+        return;
       }
-    } else {
-      newStreak = 1;
+      if (data) setState(fromRow(data));
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
+  /** Call when the user completes a task. */
+  const markActivity = useCallback(async () => {
+    if (!user) return;
+    const next = recordActivity(stateRef.current, toLocalISODate());
+    if (!next.changed) return;
+
+    const previous = stateRef.current;
+    const updated = {
+      streak: next.streak,
+      lastActivityDate: next.lastActivityDate,
+      recoveryAvailable: next.recoveryAvailable,
+    };
+    stateRef.current = updated;
+    setState(updated);
+
+    const { error } = await supabase.from(DB_TABLES.profile).upsert(
+      {
+        user_id: user.id,
+        streak: next.streak,
+        last_activity_date: next.lastActivityDate,
+        streak_recovery_available: next.recoveryAvailable,
+      },
+      { onConflict: 'user_id' }
+    );
+
+    if (error) {
+      logger.error('save streak', error);
+      stateRef.current = previous;
+      setState(previous);
     }
-
-    setStreak(newStreak);
-    setLastActivityDate(today);
-
-    // Sync to localStorage
-    localStorage.setItem('streak', newStreak.toString());
-    localStorage.setItem('lastActivityDate', today);
-
-    // Sync to Supabase if user exists
-    if (user) {
-      await supabase.from('user_profile').update({
-        streak: newStreak,
-        lastActivityDate: today,
-        updated_at: new Date()
-      }).eq('user_id', user.id);
-    }
-
-    return { streak: newStreak, updated: true };
-  }, [streak, lastActivityDate]);
-
-  /**
-   * Recover streak using weekly recovery
-   * @param {object} user - Supabase user object
-   * @returns {boolean} Success status
-   */
-  const recoverStreak = useCallback(async (user) => {
-    if (!streakRecoveryAvailable) return false;
-
-    const today = getTodayJordanString();
-    
-    setStreakRecoveryAvailable(false);
-    setStreak(1);
-    setLastActivityDate(today);
-
-    // Sync to localStorage
-    localStorage.setItem('streakRecoveryAvailable', 'false');
-    localStorage.setItem('streak', '1');
-    localStorage.setItem('lastActivityDate', today);
-
-    // Sync to Supabase if user exists
-    if (user) {
-      await supabase.from('user_profile').update({
-        streak: 1,
-        lastActivityDate: today,
-        streakRecoveryAvailable: false,
-        updated_at: new Date()
-      }).eq('user_id', user.id);
-    }
-
-    return true;
-  }, [streakRecoveryAvailable]);
+  }, [user]);
 
   return {
-    streak,
-    setStreak,
-    lastActivityDate,
-    setLastActivityDate,
-    streakRecoveryAvailable,
-    setStreakRecoveryAvailable,
-    getCurrentLevel,
-    updateStreak,
-    recoverStreak
+    streak: currentStreak(state, toLocalISODate()),
+    lastActivityDate: state.lastActivityDate,
+    recoveryAvailable: state.recoveryAvailable,
+    markActivity,
   };
 };

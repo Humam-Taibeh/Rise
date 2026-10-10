@@ -1,176 +1,97 @@
 /**
- * useSettings Hook (Refactored)
- * Manages user settings with centralized storage operations
+ * User settings: cached in localStorage for instant startup, synced to the
+ * `user_settings` table (snake_case columns) for cross-device persistence.
  */
 
-import { useState, useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabaseClient.js';
-import { DEFAULT_SETTINGS, DB_TABLES } from '../../config/app.js';
-import { getSetting, setSetting, getAllSettings, saveAllSettings as saveToStorage } from '../../lib/storage.js';
+import { DB_TABLES, DEFAULT_SETTINGS } from '../../config/app.js';
 import { createLogger } from '../../lib/logger.js';
+import { loadSettings, saveSettings } from '../../lib/storage.js';
 
 const logger = createLogger('useSettings');
 
-export const useSettings = (user) => {
-  const [displayName, setDisplayName] = useState(() => getSetting('displayName'));
-  const [uiScale, setUiScale] = useState(() => getSetting('uiScale'));
-  const [language, setLanguage] = useState(() => getSetting('language'));
-  const [themeColor, setThemeColor] = useState(() => getSetting('themeColor'));
-  const [customColor, setCustomColor] = useState(() => getSetting('customColor'));
-  const [themeMode, setThemeMode] = useState(() => getSetting('themeMode') || 'dark');
-  const [notificationsEnabled, setNotificationsEnabled] = useState(() => getSetting('notificationsEnabled') !== false);
-  const [autoSaveInterval, setAutoSaveInterval] = useState(() => getSetting('autoSaveInterval') || 30);
+const COLUMNS = {
+  displayName: 'display_name',
+  uiScale: 'ui_scale',
+  language: 'language',
+  themeColor: 'theme_color',
+  customColor: 'custom_color',
+  themeMode: 'theme_mode',
+};
 
-  /**
-   * Fetch settings from database and sync to localStorage
-   */
-  const fetchSettings = useCallback(
-    async (userId) => {
-      if (!userId) return;
-
-      try {
-        logger.debug('fetchSettings', `Fetching for user: ${userId}`);
-        const { data: settings, error } = await supabase
-          .from(DB_TABLES.settings)
-          .select('*')
-          .eq('user_id', userId)
-          .maybeSingle();
-
-        if (error) {
-          logger.error('fetchSettings', error);
-          return;
-        }
-
-        if (settings) {
-          logger.debug('fetchSettings', 'Settings loaded from database');
-          const settingsData = {
-            displayName: settings.displayName || DEFAULT_SETTINGS.displayName,
-            uiScale: settings.uiScale || DEFAULT_SETTINGS.uiScale,
-            language: settings.language || DEFAULT_SETTINGS.language,
-            themeColor: settings.themeColor || DEFAULT_SETTINGS.themeColor,
-            customColor: settings.customColor || DEFAULT_SETTINGS.customColor,
-            themeMode: settings.themeMode || DEFAULT_SETTINGS.themeMode,
-            notificationsEnabled:
-              settings.notificationsEnabled !== undefined ? settings.notificationsEnabled : DEFAULT_SETTINGS.notificationsEnabled,
-            autoSaveInterval: settings.autoSaveInterval || DEFAULT_SETTINGS.autoSaveInterval
-          };
-
-          // Update state
-          setDisplayName(settingsData.displayName);
-          setUiScale(settingsData.uiScale);
-          setLanguage(settingsData.language);
-          setThemeColor(settingsData.themeColor);
-          setCustomColor(settingsData.customColor);
-          setThemeMode(settingsData.themeMode);
-          setNotificationsEnabled(settingsData.notificationsEnabled);
-          setAutoSaveInterval(settingsData.autoSaveInterval);
-
-          // Sync to localStorage
-          saveToStorage(settingsData);
-        }
-      } catch (error) {
-        logger.error('fetchSettings', error);
-      }
-    },
-    []
+/** App settings object -> user_settings row fields. */
+export const toRow = (settings) =>
+  Object.fromEntries(
+    Object.entries(settings)
+      .filter(([key]) => key in COLUMNS)
+      .map(([key, value]) => [COLUMNS[key], key === 'displayName' ? value?.trim() || null : value])
   );
 
+/** user_settings row -> app settings object (missing values use defaults). */
+export const fromRow = (row) =>
+  Object.fromEntries(
+    Object.entries(COLUMNS).map(([key, column]) => [key, row?.[column] ?? DEFAULT_SETTINGS[key]])
+  );
+
+export const useSettings = (user) => {
+  const [settings, setSettings] = useState(loadSettings);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    if (!user) return undefined;
+    let cancelled = false;
+
+    (async () => {
+      const { data, error: err } = await supabase
+        .from(DB_TABLES.settings)
+        .select('*')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (cancelled) return;
+      if (err) {
+        logger.error('load settings', err);
+        return;
+      }
+      if (data) {
+        const loaded = fromRow(data);
+        saveSettings(loaded);
+        setSettings(loaded);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
   /**
-   * Update a single setting in database and localStorage
+   * Apply a partial update locally, then persist it.
+   * @returns {Promise<boolean>} whether the database accepted it
    */
-  const updateSetting = useCallback(
-    async (column, value) => {
+  const updateSettings = useCallback(
+    async (patch) => {
+      setSettings((prev) => ({ ...prev, ...patch }));
+      saveSettings(patch);
       if (!user) return false;
 
-      try {
-        logger.debug('updateSetting', `Updating ${column} to ${value}`);
+      const { error: err } = await supabase
+        .from(DB_TABLES.settings)
+        .upsert({ user_id: user.id, ...toRow(patch) }, { onConflict: 'user_id' });
 
-        const { error } = await supabase
-          .from(DB_TABLES.settings)
-          .update({ [column]: value, updated_at: new Date() })
-          .eq('user_id', user.id);
-
-        if (error) {
-          logger.error('updateSetting', error);
-          return false;
-        }
-
-        // Update localStorage
-        setSetting(column, value);
-        return true;
-      } catch (error) {
-        logger.error('updateSetting', error);
+      if (err) {
+        logger.error('save settings', err);
+        setError('Your settings could not be saved to your account.');
         return false;
       }
+      setError(null);
+      return true;
     },
     [user]
   );
 
-  /**
-   * Save all settings to database and localStorage
-   */
-  const saveAllSettings = useCallback(async () => {
-    if (!user) return false;
+  const resetSettings = useCallback(() => updateSettings(DEFAULT_SETTINGS), [updateSettings]);
 
-    try {
-      const settingsData = {
-        displayName,
-        uiScale,
-        language,
-        themeColor,
-        customColor,
-        themeMode,
-        notificationsEnabled,
-        autoSaveInterval
-      };
-
-      logger.debug('saveAllSettings', 'Saving all settings');
-
-      // Save to localStorage
-      saveToStorage(settingsData);
-
-      // Save to Supabase
-      const { error } = await supabase.from(DB_TABLES.settings).upsert(
-        {
-          user_id: user.id,
-          ...settingsData,
-          updated_at: new Date()
-        },
-        { onConflict: 'user_id' }
-      );
-
-      if (error) {
-        logger.error('saveAllSettings', error);
-        return false;
-      }
-
-      logger.debug('saveAllSettings', 'All settings saved successfully');
-      return true;
-    } catch (error) {
-      logger.error('saveAllSettings', error);
-      return false;
-    }
-  }, [user, displayName, uiScale, language, themeColor, customColor, themeMode, notificationsEnabled, autoSaveInterval]);
-
-  return {
-    displayName,
-    setDisplayName,
-    uiScale,
-    setUiScale,
-    language,
-    setLanguage,
-    themeColor,
-    setThemeColor,
-    customColor,
-    setCustomColor,
-    themeMode,
-    setThemeMode,
-    notificationsEnabled,
-    setNotificationsEnabled,
-    autoSaveInterval,
-    setAutoSaveInterval,
-    fetchSettings,
-    updateSetting,
-    saveAllSettings
-  };
+  return { settings, updateSettings, resetSettings, error };
 };

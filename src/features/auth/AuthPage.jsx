@@ -1,9 +1,12 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '../../lib/supabaseClient.js';
 import { Eye, EyeOff } from 'lucide-react';
 import { useTheme } from '../../theme/ThemeContext.jsx';
 import ParticlesBackground from '../../components/ParticlesBackground.jsx';
+import BrandMark from '../../components/BrandMark.jsx';
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const AuthSplit = () => {
   const [email, setEmail] = useState('');
@@ -27,14 +30,14 @@ const AuthSplit = () => {
       if (isSignUp) {
         const { error } = await supabase.auth.signUp({ email, password });
         if (error) throw error;
-        setSuccessMessage('تم إنشاء الحساب! يرجى التحقق من بريدك الإلكتروني.');
+        setSuccessMessage('Account created. Check your email to confirm it, then sign in.');
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
       }
     } catch (err) {
-      if (err.message.includes('already registered') || err.message.includes('User already registered')) {
-        setError('هذا البريد مسجل بالفعل. يرجى تسجيل الدخول بدلاً من ذلك.');
+      if (err.message.includes('already registered')) {
+        setError('This email is already registered. Sign in instead.');
       } else {
         setError(err.message);
       }
@@ -60,7 +63,7 @@ const AuthSplit = () => {
 
   const handleResetPassword = async () => {
     if (!email) {
-      setError('يرجى إدخال عنوان بريدك الإلكتروني أولاً.');
+      setError('Enter your email address first.');
       setSuccessMessage('');
       return;
     }
@@ -68,10 +71,10 @@ const AuthSplit = () => {
       setLoading(true);
       setError('');
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin + '/update-password',
+        redirectTo: window.location.origin,
       });
       if (error) throw error;
-      setSuccessMessage('تم إرسال رابط إعادة تعيين كلمة المرور! تحقق من بريدك الإلكتروني.');
+      setSuccessMessage('Password reset link sent. Check your email.');
     } catch (err) {
       setError(err.message);
       setSuccessMessage('');
@@ -89,9 +92,9 @@ const AuthSplit = () => {
 
   return (
     <div className="flex min-h-screen w-full overflow-hidden relative" style={{ backgroundColor: theme.background, color: theme.text }}>
-      
+
       {/* BACKGROUND LAYERS */}
-      <div 
+      <div
         className="absolute inset-0 z-0 animate-gradient-flow bg-[length:200%_200%]"
         style={{
           background: isDark
@@ -105,9 +108,9 @@ const AuthSplit = () => {
 
       {/* SPLIT CONTAINER */}
       <div className="relative z-10 flex w-full h-full">
-        
+
         {/* LEFT PANEL: Form */}
-        <div 
+        <div
           className="w-full lg:w-1/2 flex flex-col justify-center items-center p-6 lg:p-16 relative z-10"
           style={{
             backgroundColor: isDark ? 'transparent' : 'rgba(255, 255, 255, 0.5)',
@@ -117,12 +120,16 @@ const AuthSplit = () => {
           <div className="w-full max-w-md space-y-6" style={{ marginTop: '5vh' }}>
 
             {/* Header */}
-            <motion.div 
+            <motion.div
               className="text-center lg:text-left"
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
             >
+              <div className="flex items-center justify-center lg:justify-start gap-3 mb-6">
+                <BrandMark size={44} title="" />
+                <span className="text-2xl font-black tracking-tight" style={{ color: theme.text }}>Rise</span>
+              </div>
               <h2 className="text-3xl lg:text-4xl font-black tracking-tight leading-tight mb-2" style={{ color: theme.text }}>
                 {isSignUp ? '🚀 The Journey Begins Here' : '👋 Welcome Back, Champion'}
               </h2>
@@ -146,14 +153,14 @@ const AuthSplit = () => {
                   }}
                 >
                   <div className="flex items-start gap-3">
-                    <motion.span 
+                    <motion.span
                       animate={{ scale: [1, 1.2, 1] }}
                       transition={{ duration: 1.5, repeat: Infinity }}
                       className="text-lg lg:text-2xl flex-shrink-0"
                     >
                       ⚠️
                     </motion.span>
-                    <p className="font-600 text-left" style={{ color: errorColor }}>
+                    <p className="font-semibold text-left" style={{ color: errorColor }}>
                       {error}
                     </p>
                   </div>
@@ -172,14 +179,14 @@ const AuthSplit = () => {
                   }}
                 >
                   <div className="flex items-start gap-3">
-                    <motion.span 
+                    <motion.span
                       animate={{ scale: [1, 1.2, 1] }}
                       transition={{ duration: 1.5, repeat: Infinity }}
                       className="text-lg lg:text-2xl flex-shrink-0"
                     >
                       ✓
                     </motion.span>
-                    <p className="font-600 text-left" style={{ color: successColor }}>
+                    <p className="font-semibold text-left" style={{ color: successColor }}>
                       {successMessage}
                     </p>
                   </div>
@@ -190,9 +197,9 @@ const AuthSplit = () => {
             {/* FORM */}
             <form onSubmit={handleAuth} className="space-y-6">
               <div className="space-y-5">
-                
+
                 {/* Email Input */}
-                <motion.div 
+                <motion.div
                   className="relative group"
                   initial={{ opacity: 0, y: 15 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -212,7 +219,7 @@ const AuthSplit = () => {
                     onChange={(e) => setEmail(e.target.value)}
                     onFocus={() => setEmailFocused(true)}
                     onBlur={() => setEmailFocused(false)}
-                    className="peer block w-full pl-14 pr-5 pt-6 pb-2 border-b-2 focus:outline-none focus:ring-0 transition-all duration-300 text-base lg:text-base font-500 bg-transparent"
+                    className="peer block w-full pl-14 pr-5 pt-6 pb-2 border-b-2 focus:outline-none focus:ring-0 transition-all duration-300 text-base lg:text-base font-medium bg-transparent"
                     placeholder=" "
                     animate={{
                       borderColor: getInputBorderColor(emailFocused),
@@ -222,14 +229,14 @@ const AuthSplit = () => {
                       borderColor: getInputBorderColor(emailFocused),
                       color: theme.text,
                       outline: 'none',
-                      boxShadow: emailFocused 
-                        ? `0 2px 8px ${theme.primary}20, inset 0 -2px 0 ${theme.primary}30` 
+                      boxShadow: emailFocused
+                        ? `0 2px 8px ${theme.primary}20, inset 0 -2px 0 ${theme.primary}30`
                         : 'none'
                     }}
                   />
-                  <motion.label 
+                  <motion.label
                     htmlFor="email"
-                    className="absolute left-14 top-6 text-sm lg:text-base transition-all duration-300 pointer-events-none font-600"
+                    className="absolute left-14 top-6 text-sm lg:text-base transition-all duration-300 pointer-events-none font-semibold"
                     animate={{
                       y: (email || emailFocused) ? -18 : 0,
                       scale: (email || emailFocused) ? 0.85 : 1,
@@ -243,7 +250,7 @@ const AuthSplit = () => {
                   >
                     Email address
                   </motion.label>
-                  
+
                   {/* Email validation indicator */}
                   {email && (
                     <motion.div
@@ -253,7 +260,7 @@ const AuthSplit = () => {
                       exit={{ scale: 0, rotate: 180 }}
                       transition={{ type: 'spring', stiffness: 400, damping: 25 }}
                     >
-                      {/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? (
+                      {EMAIL_PATTERN.test(email) ? (
                         <svg className="w-5 h-5 lg:w-6 lg:h-6 text-emerald-500" fill="currentColor" viewBox="0 0 20 20">
                           <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                         </svg>
@@ -267,7 +274,7 @@ const AuthSplit = () => {
                 </motion.div>
 
                 {/* Password Input */}
-                <motion.div 
+                <motion.div
                   className="relative group"
                   initial={{ opacity: 0, y: 15 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -282,12 +289,13 @@ const AuthSplit = () => {
                     type={showPassword ? 'text' : 'password'}
                     id="password"
                     required
-                    autoComplete="current-password"
+                    autoComplete={isSignUp ? 'new-password' : 'current-password'}
+                    minLength={6}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     onFocus={() => setPasswordFocused(true)}
                     onBlur={() => setPasswordFocused(false)}
-                    className="peer block w-full pl-14 pr-14 pt-6 pb-2 border-b-2 focus:outline-none focus:ring-0 transition-all duration-300 text-base lg:text-base font-500 bg-transparent"
+                    className="peer block w-full pl-14 pr-14 pt-6 pb-2 border-b-2 focus:outline-none focus:ring-0 transition-all duration-300 text-base lg:text-base font-medium bg-transparent"
                     placeholder=" "
                     animate={{
                       borderColor: getInputBorderColor(passwordFocused),
@@ -297,14 +305,14 @@ const AuthSplit = () => {
                       borderColor: getInputBorderColor(passwordFocused),
                       color: theme.text,
                       outline: 'none',
-                      boxShadow: passwordFocused 
-                        ? `0 2px 8px ${theme.primary}20, inset 0 -2px 0 ${theme.primary}30` 
+                      boxShadow: passwordFocused
+                        ? `0 2px 8px ${theme.primary}20, inset 0 -2px 0 ${theme.primary}30`
                         : 'none'
                     }}
                   />
-                  <motion.label 
+                  <motion.label
                     htmlFor="password"
-                    className="absolute left-14 top-6 text-sm lg:text-base transition-all duration-300 pointer-events-none font-600"
+                    className="absolute left-14 top-6 text-sm lg:text-base transition-all duration-300 pointer-events-none font-semibold"
                     animate={{
                       y: (password || passwordFocused) ? -18 : 0,
                       scale: (password || passwordFocused) ? 0.85 : 1,
@@ -331,7 +339,7 @@ const AuthSplit = () => {
                 </motion.div>
 
                 {/* ALIGNED ACTIONS ROW */}
-                <motion.div 
+                <motion.div
                   className="flex items-center justify-between mt-8 text-xs lg:text-sm gap-4"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
@@ -402,10 +410,10 @@ const AuthSplit = () => {
                     backgroundSize: '200% 200%'
                   }}
                 />
-                
+
                 <div className="relative z-10 flex items-center justify-center gap-2">
                   {loading ? (
-                    <motion.svg 
+                    <motion.svg
                       className="w-5 h-5 lg:w-6 lg:h-6"
                       viewBox="0 0 24 24"
                       animate={{ rotate: 360 }}
@@ -415,7 +423,7 @@ const AuthSplit = () => {
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 6.627 5.373 12 12 12v-4c-3.314 0-6-2.686-6-6z"></path>
                     </motion.svg>
                   ) : (
-                    <motion.span 
+                    <motion.span
                       animate={{ scale: [0.8, 1, 0.8] }}
                       transition={{ duration: 1.5, repeat: Infinity }}
                       className="text-lg lg:text-xl font-bold"
@@ -423,14 +431,14 @@ const AuthSplit = () => {
                       ✓
                     </motion.span>
                   )}
-                  <span className="font-700 tracking-wide">
+                  <span className="font-bold tracking-wide">
                     {loading ? 'Processing...' : (isSignUp ? 'Sign Up' : 'Sign In')}
                   </span>
                 </div>
               </motion.button>
 
               {/* OR Divider */}
-              <motion.div 
+              <motion.div
                 className="relative flex items-center py-3"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -467,7 +475,7 @@ const AuthSplit = () => {
                   <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
                   <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
                 </svg>
-                <span className="font-700">Continue with Google</span>
+                <span className="font-bold">Continue with Google</span>
               </motion.button>
             </form>
           </div>
@@ -475,32 +483,32 @@ const AuthSplit = () => {
 
         {/* RIGHT PANEL: Visual Hero */}
         <div className="hidden lg:flex w-1/2 flex-col justify-center items-center relative overflow-hidden p-10">
-          <div className="absolute text-[20rem] font-black opacity-[0.03] select-none pointer-events-none rotate-12" style={{ color: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(37, 99, 235, 0.1)' }}>
-            R
+          <div className="absolute opacity-[0.06] select-none pointer-events-none rotate-12">
+            <BrandMark size={420} title="" />
           </div>
-          
-          <motion.div 
+
+          <motion.div
             className="relative z-10 text-center px-10"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.3 }}
           >
-            <motion.h1 
+            <motion.h1
               className="text-7xl lg:text-8xl font-extrabold tracking-tighter drop-shadow-2xl mb-6"
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.8, delay: 0.5 }}
               style={{ color: theme.text, fontFamily: "'Poppins', sans-serif" }}
             >
-              Ready to <motion.span 
+              Ready to <motion.span
                 style={{ color: theme.primary }}
-                animate={{ textShadow: ['0 0 20px rgba(37,99,235,0.3)', '0 0 40px rgba(37,99,235,0.6)', '0 0 20px rgba(37,99,235,0.3)'] }}
+                animate={{ textShadow: ['0 0 20px rgb(var(--accent-main) / 0.3)', '0 0 40px rgb(var(--accent-main) / 0.6)', '0 0 20px rgb(var(--accent-main) / 0.3)'] }}
                 transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
               >
                 Rise?
               </motion.span>
             </motion.h1>
-            <motion.p 
+            <motion.p
               className="text-lg lg:text-2xl font-light max-w-lg mx-auto leading-relaxed tracking-wide"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -511,15 +519,15 @@ const AuthSplit = () => {
             </motion.p>
 
             {/* Floating cards */}
-            <motion.div 
+            <motion.div
               className="mt-12 grid grid-cols-3 gap-6"
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.9 }}
             >
-              {['✓ Master Habits', '📊 Track Progress', '💪 Build Discipline'].map((item, i) => (
+              {['✓ Master Habits', '📊 Track Progress', '💪 Build Discipline'].map((item) => (
                 <motion.div
-                  key={i}
+                  key={item}
                   className="p-4 rounded-3xl backdrop-blur-md border"
                   style={{
                     backgroundColor: isDark ? 'rgba(37, 99, 235, 0.1)' : 'rgba(37, 99, 235, 0.08)',
@@ -540,14 +548,14 @@ const AuthSplit = () => {
       </div>
 
       {/* Footer */}
-      <motion.div 
+      <motion.div
         className="absolute bottom-0 left-0 right-0 text-center text-xs opacity-30 pb-5 z-20"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1 }}
         style={{ color: theme.text }}
       >
-        © 2026 Rise | Built for Greatness
+        © {new Date().getFullYear()} Rise
       </motion.div>
     </div>
   );

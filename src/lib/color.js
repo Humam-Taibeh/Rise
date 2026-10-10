@@ -1,73 +1,56 @@
 /**
- * Color utility functions for theme management
+ * Color helpers for the accent theme.
  */
 
+import { THEME_COLORS } from '../config/app.js';
+
+const FALLBACK_HEX = THEME_COLORS.blue.primary;
+const HEX_PATTERN = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i;
+
+export const isHexColor = (value) => typeof value === 'string' && HEX_PATTERN.test(value);
+
 /**
- * Convert hex color to RGB array
- * @param {string} hex - Hex color code (e.g., "#dc2626")
- * @returns {number[]} Array of [r, g, b] values
+ * @param {string} hex - e.g. "#dc2626"
+ * @returns {number[]} [r, g, b]; the fallback accent if the input is invalid
  */
 export const hexToRgb = (hex) => {
-  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-  return result ? [
-    parseInt(result[1], 16),
-    parseInt(result[2], 16),
-    parseInt(result[3], 16)
-  ] : [220, 38, 38]; // Default red
+  const match = HEX_PATTERN.exec(hex) || HEX_PATTERN.exec(FALLBACK_HEX);
+  return [1, 2, 3].map((i) => parseInt(match[i], 16));
 };
 
 /**
- * Darken a hex color by a factor
- * @param {string} hex - Hex color code
- * @param {number} factor - Darken factor (0-1, default 0.7)
- * @returns {number[]} Array of darkened [r, g, b] values
+ * Scale each channel towards black (factor < 1) or white (factor > 1).
+ * @returns {number[]} [r, g, b]
  */
-export const darkenColor = (hex, factor = 0.7) => {
+export const shadeRgb = (rgb, factor) =>
+  rgb.map((c) =>
+    Math.round(factor <= 1 ? c * factor : c + (255 - c) * (factor - 1))
+  );
+
+export const rgbToHex = (rgb) =>
+  `#${rgb.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+
+/** Space-separated channels, the format used by `rgb(var(--x) / alpha)`. */
+export const rgbChannels = (rgb) => rgb.join(' ');
+
+/**
+ * Resolve the accent hex for a saved theme color.
+ * @param {string} themeColor - a THEME_COLORS key or "custom"
+ * @param {string} customColor - hex used when themeColor is "custom"
+ */
+export const resolveAccentHex = (themeColor, customColor) => {
+  if (themeColor === 'custom') {
+    return isHexColor(customColor) ? customColor : FALLBACK_HEX;
+  }
+  return THEME_COLORS[themeColor]?.primary || FALLBACK_HEX;
+};
+
+/**
+ * Write the accent CSS variables consumed by Tailwind's `accent-*` colors.
+ */
+export const applyAccent = (hex, root = document.documentElement) => {
   const rgb = hexToRgb(hex);
-  return rgb.map(c => Math.floor(c * factor));
-};
-
-/**
- * Convert RGB array to CSS string
- * @param {number[]} rgb - Array of [r, g, b] values
- * @returns {string} CSS rgb format (e.g., "220 38 38")
- */
-export const rgbToString = (rgb) => {
-  return rgb.join(' ');
-};
-
-/**
- * Get complete theme colors for a given theme
- * @param {string} themeColor - Theme name (red, purple, blue, etc.)
- * @param {string} customColor - Custom hex color if theme is 'custom'
- * @returns {object} Theme object with primary and secondary colors
- */
-export const getThemeColors = (themeColor, customColor = '#dc2626') => {
-  const themes = {
-    red: { primary: '220 38 38', secondary: '153 27 27' },
-    purple: { primary: '147 51 234', secondary: '107 33 168' },
-    blue: { primary: '37 99 235', secondary: '30 64 175' },
-    orange: { primary: '234 88 12', secondary: '154 52 18' },
-    green: { primary: '22 163 74', secondary: '20 83 45' },
-    pink: { primary: '219 39 119', secondary: '136 19 55' },
-    cyan: { primary: '8 145 178', secondary: '21 94 117' },
-    indigo: { primary: '99 102 241', secondary: '67 56 202' },
-    custom: { 
-      primary: rgbToString(hexToRgb(customColor)), 
-      secondary: rgbToString(darkenColor(customColor))
-    }
-  };
-  
-  return themes[themeColor] || themes.red;
-};
-
-/**
- * Apply theme colors to document root
- * @param {string} themeColor - Theme name
- * @param {string} customColor - Custom hex color if needed
- */
-export const applyTheme = (themeColor, customColor = '#dc2626') => {
-  const colors = getThemeColors(themeColor, customColor);
-  document.documentElement.style.setProperty('--accent-main', colors.primary);
-  document.documentElement.style.setProperty('--accent-dark', colors.secondary);
+  root.style.setProperty('--accent-main', rgbChannels(rgb));
+  root.style.setProperty('--accent-light', rgbChannels(shadeRgb(rgb, 1.25)));
+  root.style.setProperty('--accent-dark', rgbChannels(shadeRgb(rgb, 0.7)));
 };

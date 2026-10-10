@@ -1,86 +1,11 @@
 /**
- * UI size and scaling utilities
- * Centralized calculation for responsive sizing
+ * Header sizing per "Interface Scale" setting.
  */
 
-import { UI_SIZES } from '../../config/app.js';
-
-/**
- * Get UI size configuration for a given scale
- * @param {string} scale - UI scale ('small', 'medium', 'large')
- * @returns {object} Size configuration
- */
-export const getUISizes = (scale = 'medium') => {
-  return UI_SIZES[scale] || UI_SIZES.medium;
+const UI_SIZES = {
+  small: { logo: 'text-2xl', mark: 32, greeting: 'text-lg', container: 'pt-4 pb-4 px-8' },
+  medium: { logo: 'text-4xl', mark: 44, greeting: 'text-2xl', container: 'pt-4 pb-8 px-8' },
+  large: { logo: 'text-5xl', mark: 56, greeting: 'text-4xl', container: 'pt-6 pb-12 px-12' },
 };
 
-/**
- * Get logo size class
- * @param {string} scale - UI scale
- * @returns {string} Tailwind size class
- */
-export const getLogoSize = (scale) => {
-  return getUISizes(scale).logo;
-};
-
-/**
- * Get greeting text size class
- * @param {string} scale - UI scale
- * @returns {string} Tailwind size class
- */
-export const getGreetingSize = (scale) => {
-  return getUISizes(scale).greeting;
-};
-
-/**
- * Get container padding/spacing classes
- * @param {string} scale - UI scale
- * @returns {string} Tailwind spacing classes
- */
-export const getContainerSpacing = (scale) => {
-  return getUISizes(scale).container;
-};
-
-/**
- * Get all sizes as object for easier passing to components
- * @param {string} scale - UI scale
- * @returns {object} All size classes
- */
-export const getAllSizes = (scale) => {
-  return {
-    logo: getLogoSize(scale),
-    greeting: getGreetingSize(scale),
-    container: getContainerSpacing(scale)
-  };
-};
-
-/**
- * Validate if scale is valid
- * @param {string} scale - UI scale
- * @returns {boolean} True if valid
- */
-export const isValidScale = (scale) => {
-  return ['small', 'medium', 'large'].includes(scale);
-};
-
-/**
- * Get next scale size
- * @param {string} currentScale - Current UI scale
- * @returns {string} Next scale
- */
-export const getNextScale = (currentScale) => {
-  const scales = ['small', 'medium', 'large'];
-  const currentIndex = scales.indexOf(currentScale);
-  return scales[(currentIndex + 1) % scales.length];
-};
-
-/**
- * Get previous scale size
- * @param {string} currentScale - Current UI scale
- * @returns {string} Previous scale
- */
-export const getPreviousScale = (currentScale) => {
-  const scales = ['small', 'medium', 'large'];
-  const currentIndex = scales.indexOf(currentScale);
-  return scales[(currentIndex - 1 + scales.length) % scales.length];
-};
+export const getUISizes = (scale) => UI_SIZES[scale] || UI_SIZES.medium;

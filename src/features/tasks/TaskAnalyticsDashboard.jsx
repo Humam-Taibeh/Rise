@@ -5,34 +5,32 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { TASK_CATEGORIES, TASK_PRIORITIES } from '../../config/app.js';
-import { useTheme } from '../../theme/ThemeContext.jsx';
+import { TASK_CATEGORIES, TASK_PRIORITIES } from './taskConfig.js';
 
 const TaskAnalyticsDashboard = ({ tasks = [] }) => {
-  const { isDark } = useTheme();
 
   // Calculate statistics
   const stats = React.useMemo(() => {
     const totalTasks = tasks?.length || 0;
     const completedTasks = tasks?.filter(t => t.status === 'completed')?.length || 0;
-    const activeTasks = tasks?.filter(t => t.status !== 'completed')?.length || 0;
+    const activeTasks = tasks?.filter(t => t.status === 'processing')?.length || 0;
     const missedTasks = tasks?.filter(t => t.status === 'missed')?.length || 0;
-    
+
     // Count by category
     const byCategory = {};
     Object.keys(TASK_CATEGORIES).forEach(cat => {
       byCategory[cat] = tasks?.filter(t => t.category === cat)?.length || 0;
     });
-    
+
     // Count by priority
     const byPriority = {};
     Object.keys(TASK_PRIORITIES).forEach(pri => {
       byPriority[pri] = tasks?.filter(t => t.priority === pri)?.length || 0;
     });
-    
+
     // Completion rate
     const completionRate = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
-    
+
     return {
       totalTasks,
       completedTasks,
@@ -159,7 +157,7 @@ const TaskAnalyticsDashboard = ({ tasks = [] }) => {
           {Object.entries(TASK_PRIORITIES).map(([key, priority]) => {
             const count = stats.byPriority[key] || 0;
             const percentage = stats.totalTasks > 0 ? (count / stats.totalTasks) * 100 : 0;
-            
+
             return (
               <motion.div
                 key={key}
@@ -192,7 +190,7 @@ const TaskAnalyticsDashboard = ({ tasks = [] }) => {
       {/* Quick Insights */}
       <motion.div
         variants={itemVariants}
-        className="app-card bg-gradient-to-br from-accent-main/5 via-transparent to-accent-light/5 border-accent-subtle/30"
+        className="app-card bg-gradient-to-br from-accent-main/5 via-transparent to-accent-light/5 border-accent-main/30"
       >
         <h3 className="text-lg font-semibold mb-4 text-slate-900 dark:text-white">💡 Quick Insights</h3>
         <div className="space-y-3 text-sm text-slate-700 dark:text-slate-300">
@@ -205,7 +203,7 @@ const TaskAnalyticsDashboard = ({ tasks = [] }) => {
               <span className="text-2xl">🎉</span>
               <div>
                 <div className="font-semibold text-green-600 dark:text-green-400">Perfect! All tasks completed</div>
-                <div className="text-xs text-slate-600 dark:text-slate-400">You've accomplished all your goals. Great job!</div>
+                <div className="text-xs text-slate-600 dark:text-slate-400">You’ve accomplished all your goals. Great job!</div>
               </div>
             </motion.div>
           ) : stats.completionRate >= 75 ? (
@@ -217,7 +215,7 @@ const TaskAnalyticsDashboard = ({ tasks = [] }) => {
               <span className="text-2xl">🚀</span>
               <div>
                 <div className="font-semibold text-blue-600 dark:text-blue-400">Excellent progress!</div>
-                <div className="text-xs text-slate-600 dark:text-slate-400">Keep up the momentum, you're almost there!</div>
+                <div className="text-xs text-slate-600 dark:text-slate-400">Keep up the momentum, you’re almost there!</div>
               </div>
             </motion.div>
           ) : stats.completionRate >= 50 ? (
@@ -229,7 +227,7 @@ const TaskAnalyticsDashboard = ({ tasks = [] }) => {
               <span className="text-2xl">⚡</span>
               <div>
                 <div className="font-semibold text-amber-600 dark:text-amber-400">Good progress</div>
-                <div className="text-xs text-slate-600 dark:text-slate-400">You're halfway there. Focus on your active tasks!</div>
+                <div className="text-xs text-slate-600 dark:text-slate-400">You’re halfway there. Focus on your active tasks!</div>
               </div>
             </motion.div>
           ) : (
@@ -255,7 +253,9 @@ const TaskAnalyticsDashboard = ({ tasks = [] }) => {
             >
               <span className="text-2xl">🔴</span>
               <div>
-                <div className="font-semibold text-red-600 dark:text-red-400">{stats.byPriority.high} high priority tasks</div>
+                <div className="font-semibold text-red-600 dark:text-red-400">
+                  {stats.byPriority.high} high priority {stats.byPriority.high === 1 ? 'task' : 'tasks'}
+                </div>
                 <div className="text-xs text-slate-600 dark:text-slate-400">Consider tackling these first!</div>
               </div>
             </motion.div>

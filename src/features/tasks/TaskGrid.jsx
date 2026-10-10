@@ -4,28 +4,12 @@
  * Professional UI with modal-based editing and delete functionality
  */
 
-import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from '../../theme/ThemeContext.jsx';
 import TaskCard from './TaskCard.jsx';
-import { createLogger } from '../../lib/logger.js';
 
-const logger = createLogger('TaskGrid');
-
-const TaskGrid = ({ 
-  tasks = [], 
-  onAddTask, 
-  onUpdateTask, 
-  onDeleteTask, 
-  language = 'en',
-  currentSize = {}
-}) => {
+const TaskGrid = ({ tasks = [], onUpdateTask, onDeleteTask, isFiltered = false }) => {
   const { isDark } = useTheme();
-
-  const handleEditTask = async (taskId, updates) => {
-    logger.debug('TaskGrid', 'Updating task:', taskId);
-    await onUpdateTask(taskId, updates);
-  };
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -47,16 +31,15 @@ const TaskGrid = ({
     }
   };
 
-  // Organize tasks by status for better UX
-  const tasksByStatus = {
-    completed: tasks.filter(t => t.status === 'completed'),
-    processing: tasks.filter(t => t.status === 'processing'),
-    missed: tasks.filter(t => t.status === 'missed')
-  };
+  if (tasks.length === 0 && isFiltered) {
+    return (
+      <p className={`py-16 text-center text-lg ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+        No tasks match these filters.
+      </p>
+    );
+  }
 
-  logger.debug('TaskGrid', `Rendering ${tasks.length} tasks`);
-
-  if (!tasks || tasks.length === 0) {
+  if (tasks.length === 0) {
     return (
       <motion.div
         variants={emptyStateVariants}
@@ -81,7 +64,7 @@ const TaskGrid = ({
         <div className="max-w-lg">
           <h3 className={`text-4xl font-bold mb-3 tracking-tight ${isDark ? 'text-white' : 'text-gray-900'}`}>No Tasks Yet</h3>
           <p className={`text-lg leading-relaxed ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
-            Start your journey to greatness! Click the "Add Task" button to create your first amazing task.
+            Start your journey to greatness! Click “Add Task” to create your first amazing task.
           </p>
         </div>
         <div className="mt-10 flex flex-col gap-3 items-center">
@@ -115,7 +98,7 @@ const TaskGrid = ({
             <TaskCard
               key={task.id}
               task={task}
-              onEdit={handleEditTask}
+              onEdit={onUpdateTask}
               onDelete={onDeleteTask}
             />
           ))}

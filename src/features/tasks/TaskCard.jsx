@@ -4,15 +4,12 @@
  * Beautiful animations and responsive design
  */
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Trash2, Edit2, AlertCircle } from 'lucide-react';
 import { useTheme } from '../../theme/ThemeContext.jsx';
-import { TASK_CATEGORIES, TASK_PRIORITIES } from '../../config/app.js';
+import { TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES, TASK_TIMESLOTS, statusBadgeClass } from './taskConfig.js';
 import TaskEditModal from './TaskEditModal.jsx';
-import { createLogger } from '../../lib/logger.js';
-
-const logger = createLogger('TaskCard');
 
 const TaskCard = ({
   task,
@@ -24,50 +21,18 @@ const TaskCard = ({
   const [showEditModal, setShowEditModal] = useState(false);
   const { isDark } = useTheme();
 
-  // Status styling
-  const statusConfig = {
-    completed: {
-      color: isDark ? 'bg-green-500/20' : 'bg-green-100',
-      border: isDark ? 'border-green-500/30' : 'border-green-300',
-      badge: isDark ? 'bg-green-500/30 text-green-300' : 'bg-green-200 text-green-700',
-      icon: '✅',
-      label: 'Completed'
-    },
-    processing: {
-      color: isDark ? 'bg-blue-500/20' : 'bg-blue-100',
-      border: isDark ? 'border-blue-500/30' : 'border-blue-300',
-      badge: isDark ? 'bg-blue-500/30 text-blue-300' : 'bg-blue-200 text-blue-700',
-      icon: '⏳',
-      label: 'In Progress'
-    },
-    missed: {
-      color: isDark ? 'bg-red-500/20' : 'bg-red-100',
-      border: isDark ? 'border-red-500/30' : 'border-red-300',
-      badge: isDark ? 'bg-red-500/30 text-red-300' : 'bg-red-200 text-red-700',
-      icon: '❌',
-      label: 'Missed'
-    }
-  };
-
-  const currentStatus = statusConfig[task.status] || statusConfig.processing;
+  const currentStatus = TASK_STATUSES[task.status] || TASK_STATUSES.processing;
 
   const handleDelete = async () => {
     setIsDeleting(true);
-    logger.debug('TaskCard', `Deleting task: ${task.id}`);
-    try {
-      await onDelete(task.id);
-    } catch (error) {
-      logger.error('TaskCard', 'Error deleting task:', error);
-    } finally {
+    const deleted = await onDelete(task.id);
+    if (!deleted) {
       setIsDeleting(false);
       setShowDeleteConfirm(false);
     }
   };
 
-  const handleSaveEdit = async (updates) => {
-    logger.debug('TaskCard', `Updating task: ${task.id}`);
-    await onEdit(task.id, updates);
-  };
+  const handleSaveEdit = (updates) => onEdit(task.id, updates);
 
   // Priority color
   const priorityColor = TASK_PRIORITIES[task.priority]?.color || '#3b82f6';
@@ -83,7 +48,7 @@ const TaskCard = ({
         whileHover={{ y: -6, scale: 1.01, boxShadow: 'var(--shadow-card-hover)' }}
         className={`relative group rounded-3xl border transition-all duration-300 overflow-hidden backdrop-blur-2xl app-card ${isDark ? 'hover:border-blue-400/35' : 'hover:border-blue-300/70'}`}
       >
-        <div className={`absolute inset-0 ${isDark ? 'bg-gradient-to-br from-white/4 via-transparent to-white/0' : 'bg-gradient-to-br from-white/8 via-transparent to-white/0'} pointer-events-none`} />
+        <div className={`absolute inset-0 ${isDark ? 'bg-gradient-to-br from-white/5 via-transparent to-white/0' : 'bg-gradient-to-br from-white/10 via-transparent to-white/0'} pointer-events-none`} />
         <div
           className="absolute inset-x-0 top-0 h-[2px] opacity-80"
           style={{
@@ -115,6 +80,7 @@ const TaskCard = ({
                 whileTap={{ scale: 0.9 }}
                 onClick={() => setShowEditModal(true)}
                 title="Edit task"
+                aria-label={`Edit ${task.title}`}
                 className={`p-2 rounded-2xl ${isDark ? 'bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/25 hover:border-blue-500/50 text-blue-300 hover:text-blue-200 shadow-sm shadow-blue-500/10 hover:shadow-blue-500/20' : 'bg-blue-500/10 hover:bg-blue-500/15 border border-blue-400/30 hover:border-blue-500/50 text-blue-700 hover:text-blue-800 shadow-sm shadow-blue-400/10 hover:shadow-blue-400/20'} transition-all flex-shrink-0`}
               >
                 <Edit2 className="w-4 h-4" />
@@ -125,32 +91,31 @@ const TaskCard = ({
                 whileTap={{ scale: 0.9 }}
                 onClick={() => setShowDeleteConfirm(true)}
                 title="Delete task"
+                aria-label={`Delete ${task.title}`}
                 className={`p-2 rounded-2xl ${isDark ? 'bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 hover:border-red-500/50 text-red-300 hover:text-red-200 shadow-sm shadow-red-500/10 hover:shadow-red-500/20' : 'bg-red-500/10 hover:bg-red-500/15 border border-red-400/30 hover:border-red-500/50 text-red-700 hover:text-red-800 shadow-sm shadow-red-400/10 hover:shadow-red-400/20'} transition-all flex-shrink-0`}
               >
                 <Trash2 className="w-4 h-4" />
               </motion.button>
-              {/* Status Badge */}
-              <motion.div
-                initial={{ scale: 0, rotate: -180 }}
-                animate={{ scale: 1, rotate: 0 }}
-                transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                whileHover={{ scale: 1.05 }}
-                className={`px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap flex items-center gap-1.5 backdrop-blur-md ${currentStatus.badge}`}
-              >
-                <span className="text-xs">{currentStatus.icon}</span>
-                <span className="hidden sm:inline">{currentStatus.label}</span>
-              </motion.div>
             </div>
           </div>
 
-          {/* Compact Badges - Only Emojis */}
-          <div className="flex flex-wrap gap-2">
+          {/* Status, then compact emoji badges */}
+          <div className="flex flex-wrap items-center gap-2">
+            <motion.div
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+              className={`px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap flex items-center gap-1.5 backdrop-blur-md ${statusBadgeClass(task.status, isDark)}`}
+            >
+              <span className="text-xs" aria-hidden="true">{currentStatus.icon}</span>
+              <span>{currentStatus.label}</span>
+            </motion.div>
             {/* Category Emoji */}
             {task.category && TASK_CATEGORIES[task.category] && (
               <motion.div
                 whileHover={{ scale: 1.1, y: -1 }}
                 whileTap={{ scale: 0.95 }}
-                className={`px-2.5 py-1.5 ${isDark ? 'bg-blue-500/12 border border-blue-500/25' : 'bg-blue-50 border border-blue-200/70'} rounded-3xl flex items-center backdrop-blur-lg hover:shadow-md ${isDark ? 'hover:shadow-blue-500/20' : 'hover:shadow-blue-300/25'} transition-all`}
+                className={`px-2.5 py-1.5 ${isDark ? 'bg-blue-500/10 border border-blue-500/25' : 'bg-blue-50 border border-blue-200/70'} rounded-3xl flex items-center backdrop-blur-lg hover:shadow-md ${isDark ? 'hover:shadow-blue-500/20' : 'hover:shadow-blue-300/25'} transition-all`}
                 title={TASK_CATEGORIES[task.category].label}
               >
                 <span className="text-base">{TASK_CATEGORIES[task.category].emoji}</span>
@@ -175,17 +140,14 @@ const TaskCard = ({
             )}
 
             {/* Time Slot Emoji */}
-            {task.timeslot && (
+            {TASK_TIMESLOTS[task.timeslot] && (
               <motion.div
                 whileHover={{ scale: 1.1, y: -1 }}
                 whileTap={{ scale: 0.95 }}
-                className={`px-2.5 py-1.5 ${isDark ? 'bg-purple-500/12 border border-purple-500/25' : 'bg-purple-50 border border-purple-200/70'} rounded-3xl text-sm backdrop-blur-lg hover:shadow-md ${isDark ? 'hover:shadow-purple-500/20' : 'hover:shadow-purple-300/25'} transition-all`}
-                title={task.timeslot === 'morning' ? 'Morning' : task.timeslot === 'daytime' ? 'Daytime' : task.timeslot === 'night' ? 'Night' : 'All Day'}
+                className={`px-2.5 py-1.5 ${isDark ? 'bg-purple-500/10 border border-purple-500/25' : 'bg-purple-50 border border-purple-200/70'} rounded-3xl text-sm backdrop-blur-lg hover:shadow-md ${isDark ? 'hover:shadow-purple-500/20' : 'hover:shadow-purple-300/25'} transition-all`}
+                title={TASK_TIMESLOTS[task.timeslot].label}
               >
-                {task.timeslot === 'morning' && '🌅'}
-                {task.timeslot === 'daytime' && '☀️'}
-                {task.timeslot === 'night' && '🌙'}
-                {task.timeslot === 'all' && '🔄'}
+                {TASK_TIMESLOTS[task.timeslot].emoji}
               </motion.div>
             )}
           </div>

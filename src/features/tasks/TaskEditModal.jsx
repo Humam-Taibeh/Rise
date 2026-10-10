@@ -4,14 +4,19 @@
  * Optimized layout and sizing
  */
 
-import React, { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Check } from 'lucide-react';
-import { TASK_CATEGORIES, TASK_PRIORITIES } from '../../config/app.js';
-import { createLogger } from '../../lib/logger.js';
+import {
+  DEFAULT_TASK,
+  TASK_CATEGORIES,
+  TASK_PRIORITIES,
+  TASK_STATUSES,
+  TASK_TIMESLOTS,
+  TASK_TITLE_MAX_LENGTH,
+  statusBadgeClass,
+} from './taskConfig.js';
 import { useTheme } from '../../theme/ThemeContext.jsx';
-
-const logger = createLogger('TaskEditModal');
 
 const TaskEditModal = ({
   isOpen,
@@ -20,73 +25,41 @@ const TaskEditModal = ({
   onSave
 }) => {
   const { isDark } = useTheme();
-  const [editTitle, setEditTitle] = useState(task?.title || '');
-  const [editEmoji, setEditEmoji] = useState(task?.emoji || '✨');
-  const [editCategory, setEditCategory] = useState(task?.category || 'work');
-  const [editPriority, setEditPriority] = useState(task?.priority || 'medium');
-  const [editTimeslot, setEditTimeslot] = useState(task?.timeslot || 'morning');
-  const [editStatus, setEditStatus] = useState(task?.status || 'processing');
+  const [editTitle, setEditTitle] = useState('');
+  const [editEmoji, setEditEmoji] = useState(DEFAULT_TASK.emoji);
+  const [editCategory, setEditCategory] = useState(DEFAULT_TASK.category);
+  const [editPriority, setEditPriority] = useState(DEFAULT_TASK.priority);
+  const [editTimeslot, setEditTimeslot] = useState(DEFAULT_TASK.timeslot);
+  const [editStatus, setEditStatus] = useState(DEFAULT_TASK.status);
   const [isSaving, setIsSaving] = useState(false);
 
-  const statusConfig = {
-    completed: {
-      color: isDark ? 'bg-green-500/20' : 'bg-green-100',
-      border: isDark ? 'border-green-500/30' : 'border-green-300',
-      badge: isDark ? 'bg-green-500/30 text-green-300' : 'bg-green-200 text-green-800',
-      icon: '✅',
-      label: 'Completed'
-    },
-    processing: {
-      color: isDark ? 'bg-blue-500/20' : 'bg-blue-100',
-      border: isDark ? 'border-blue-500/30' : 'border-blue-300',
-      badge: isDark ? 'bg-blue-500/30 text-blue-300' : 'bg-blue-200 text-blue-800',
-      icon: '⏳',
-      label: 'In Progress'
-    },
-    missed: {
-      color: isDark ? 'bg-red-500/20' : 'bg-red-100',
-      border: isDark ? 'border-red-500/30' : 'border-red-300',
-      badge: isDark ? 'bg-red-500/30 text-red-300' : 'bg-red-200 text-red-800',
-      icon: '❌',
-      label: 'Missed'
-    }
-  };
+  // Start from the task's current values every time the modal opens.
+  useEffect(() => {
+    if (!isOpen || !task) return;
+    setEditTitle(task.title || '');
+    setEditEmoji(task.emoji || DEFAULT_TASK.emoji);
+    setEditCategory(task.category || DEFAULT_TASK.category);
+    setEditPriority(task.priority || DEFAULT_TASK.priority);
+    setEditTimeslot(task.timeslot || DEFAULT_TASK.timeslot);
+    setEditStatus(task.status || DEFAULT_TASK.status);
+  }, [isOpen, task]);
 
   const handleSave = async () => {
-    if (!editTitle.trim()) {
-      logger.warn('TaskEditModal', 'Task title cannot be empty');
-      return;
-    }
-
+    if (!editTitle.trim()) return;
     setIsSaving(true);
-    logger.debug('TaskEditModal', 'Saving task changes');
-
-    try {
-      await onSave({
-        title: editTitle,
-        emoji: editEmoji,
-        category: editCategory,
-        priority: editPriority,
-        timeslot: editTimeslot,
-        status: editStatus
-      });
-      onClose();
-    } catch (error) {
-      logger.error('TaskEditModal', 'Error saving task:', error);
-    } finally {
-      setIsSaving(false);
-    }
+    const saved = await onSave({
+      title: editTitle.trim(),
+      emoji: editEmoji,
+      category: editCategory,
+      priority: editPriority,
+      timeslot: editTimeslot,
+      status: editStatus,
+    });
+    setIsSaving(false);
+    if (saved !== false) onClose();
   };
 
-  const handleClose = () => {
-    setEditTitle(task?.title || '');
-    setEditEmoji(task?.emoji || '✨');
-    setEditCategory(task?.category || 'work');
-    setEditPriority(task?.priority || 'medium');
-    setEditTimeslot(task?.timeslot || 'morning');
-    setEditStatus(task?.status || 'processing');
-    onClose();
-  };
+  const handleClose = onClose;
 
   if (!task) return null;
 
@@ -111,10 +84,10 @@ const TaskEditModal = ({
           >
             <div className={`backdrop-blur-2xl rounded-3xl shadow-2xl w-[95%] max-w-6xl max-h-[90vh] overflow-y-auto border ${
               isDark
-                ? 'bg-gradient-to-br from-black/97 via-slate-900/95 to-black/97 border-blue-500/30'
-                : 'bg-gradient-to-br from-white/97 via-slate-50/95 to-white/97 border-slate-200/80'
+                ? 'bg-gradient-to-br from-black/95 via-slate-900/95 to-black/95 border-blue-500/30'
+                : 'bg-gradient-to-br from-white/95 via-slate-50/95 to-white/95 border-slate-200/80'
             }`}>
-              <div className={`absolute inset-0 rounded-3xl pointer-events-none ${isDark ? 'bg-gradient-to-br from-white/3 via-transparent to-white/0' : 'bg-gradient-to-br from-black/4 via-transparent to-black/0'}`} />
+              <div className={`absolute inset-0 rounded-3xl pointer-events-none ${isDark ? 'bg-gradient-to-br from-white/5 via-transparent to-white/0' : 'bg-gradient-to-br from-black/5 via-transparent to-black/0'}`} />
               
               {/* Header */}
               <div className={`sticky top-0 flex items-center justify-between px-8 py-6 border-b backdrop-blur-xl z-10 ${
@@ -166,6 +139,8 @@ const TaskEditModal = ({
                       value={editTitle}
                       onChange={(e) => setEditTitle(e.target.value)}
                       placeholder="Task title..."
+                      maxLength={TASK_TITLE_MAX_LENGTH}
+                      aria-label="Task title"
                       className={`w-full px-5 py-3.5 rounded-3xl text-base focus:outline-none focus:ring-2 transition-all shadow-lg font-medium ${
                         isDark
                           ? 'bg-gray-800/60 border border-gray-600/40 hover:border-gray-500/60 text-white placeholder-gray-500/80 focus:ring-blue-500/30 focus:shadow-blue-500/20'
@@ -181,6 +156,7 @@ const TaskEditModal = ({
                       value={editEmoji}
                       onChange={(e) => setEditEmoji(e.target.value.slice(0, 2))}
                       maxLength="2"
+                      aria-label="Task emoji"
                       className={`w-full px-5 py-3.5 rounded-3xl text-3xl text-center focus:outline-none focus:ring-2 transition-all shadow-lg ${
                         isDark
                           ? 'bg-gray-800/60 border border-gray-600/40 hover:border-gray-500/60 text-white placeholder-gray-500/80 focus:ring-blue-500/30 focus:shadow-blue-500/20'
@@ -197,8 +173,8 @@ const TaskEditModal = ({
                   transition={{ duration: 0.15 }}
                 >
                   <label className={`block text-sm font-bold mb-4 tracking-wide ${isDark ? 'text-gray-200' : 'text-slate-800'}`}>📊 Status</label>
-                  <div className="grid grid-cols-4 gap-3">
-                    {Object.entries(statusConfig).map(([key, config]) => (
+                  <div className="grid grid-cols-3 gap-3">
+                    {Object.entries(TASK_STATUSES).map(([key, config]) => (
                       <motion.button
                         key={key}
                         whileHover={{ scale: 1.08, y: -2 }}
@@ -207,7 +183,7 @@ const TaskEditModal = ({
                         onClick={() => setEditStatus(key)}
                         className={`px-4 py-3.5 rounded-3xl text-xs font-bold transition-all border-2 flex flex-col items-center gap-2 ${
                           editStatus === key
-                            ? `${config.badge} border-current shadow-lg`
+                            ? `${statusBadgeClass(key, isDark)} border-current shadow-lg`
                             : isDark
                               ? 'bg-gray-800/50 border-gray-700/50 text-gray-400 hover:border-gray-600/70'
                               : 'bg-white/80 border-slate-300 text-slate-700 hover:border-slate-400'
@@ -227,7 +203,7 @@ const TaskEditModal = ({
                   transition={{ duration: 0.15 }}
                 >
                   <label className={`block text-sm font-bold mb-4 tracking-wide ${isDark ? 'text-gray-200' : 'text-slate-800'}`}>📂 Category</label>
-                  <div className="grid grid-cols-6 gap-3">
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                     {Object.entries(TASK_CATEGORIES).map(([key, category]) => (
                       <motion.button
                         key={key}
@@ -259,7 +235,7 @@ const TaskEditModal = ({
                   transition={{ duration: 0.15 }}
                 >
                   <label className={`block text-sm font-bold mb-4 tracking-wide ${isDark ? 'text-gray-200' : 'text-slate-800'}`}>⚡ Priority</label>
-                  <div className="grid grid-cols-4 gap-3">
+                  <div className="grid grid-cols-3 gap-3">
                     {Object.entries(TASK_PRIORITIES).map(([key, priority]) => (
                       <motion.button
                         key={key}
@@ -290,12 +266,7 @@ const TaskEditModal = ({
                 >
                   <label className={`block text-sm font-bold mb-4 tracking-wide ${isDark ? 'text-gray-200' : 'text-slate-800'}`}>🕐 Time Slot</label>
                   <div className="grid grid-cols-4 gap-3">
-                    {[
-                      { value: 'morning', label: 'Morning', emoji: '🌅' },
-                      { value: 'daytime', label: 'Daytime', emoji: '☀️' },
-                      { value: 'night', label: 'Night', emoji: '🌙' },
-                      { value: 'all', label: 'All Day', emoji: '🔄' }
-                    ].map(slot => (
+                    {Object.entries(TASK_TIMESLOTS).map(([value, slot]) => ({ value, ...slot })).map(slot => (
                       <motion.button
                         key={slot.value}
                         whileHover={{ scale: 1.08, y: -2 }}
