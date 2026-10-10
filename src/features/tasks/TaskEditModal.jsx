@@ -18,12 +18,7 @@ import {
 } from './taskConfig.js';
 import { useTheme } from '../../theme/ThemeContext.jsx';
 
-const TaskEditModal = ({
-  isOpen,
-  task,
-  onClose,
-  onSave
-}) => {
+const TaskEditModal = ({ isOpen, task, onClose, onSave }) => {
   const { isDark } = useTheme();
   const [editTitle, setEditTitle] = useState('');
   const [editEmoji, setEditEmoji] = useState(DEFAULT_TASK.emoji);
@@ -79,22 +74,33 @@ const TaskEditModal = ({
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 400, mass: 0.5 }}
+            transition={{
+              type: 'spring',
+              damping: 25,
+              stiffness: 400,
+              mass: 0.5,
+            }}
             className="fixed inset-0 flex items-center justify-center z-50 p-4"
           >
-            <div className={`backdrop-blur-2xl rounded-3xl shadow-2xl w-[95%] max-w-6xl max-h-[90vh] overflow-y-auto border ${
-              isDark
-                ? 'bg-gradient-to-br from-black/95 via-slate-900/95 to-black/95 border-blue-500/30'
-                : 'bg-gradient-to-br from-white/95 via-slate-50/95 to-white/95 border-slate-200/80'
-            }`}>
-              <div className={`absolute inset-0 rounded-3xl pointer-events-none ${isDark ? 'bg-gradient-to-br from-white/5 via-transparent to-white/0' : 'bg-gradient-to-br from-black/5 via-transparent to-black/0'}`} />
-              
-              {/* Header */}
-              <div className={`sticky top-0 flex items-center justify-between px-8 py-6 border-b backdrop-blur-xl z-10 ${
+            <div
+              className={`backdrop-blur-2xl rounded-3xl shadow-2xl w-[95%] max-w-6xl max-h-[90vh] overflow-y-auto border ${
                 isDark
-                  ? 'border-blue-500/20 bg-black/80'
-                  : 'border-slate-200 bg-white/80'
-              }`}>
+                  ? 'bg-gradient-to-br from-black/95 via-slate-900/95 to-black/95 border-blue-500/30'
+                  : 'bg-gradient-to-br from-white/95 via-slate-50/95 to-white/95 border-slate-200/80'
+              }`}
+            >
+              <div
+                className={`absolute inset-0 rounded-3xl pointer-events-none ${isDark ? 'bg-gradient-to-br from-white/5 via-transparent to-white/0' : 'bg-gradient-to-br from-black/5 via-transparent to-black/0'}`}
+              />
+
+              {/* Header */}
+              <div
+                className={`sticky top-0 flex items-center justify-between px-8 py-6 border-b backdrop-blur-xl z-10 ${
+                  isDark
+                    ? 'border-blue-500/20 bg-black/80'
+                    : 'border-slate-200 bg-white/80'
+                }`}
+              >
                 <motion.div
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -107,7 +113,11 @@ const TaskEditModal = ({
                   >
                     {editEmoji}
                   </motion.span>
-                  <h2 className={`text-3xl font-bold tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>Edit Task</h2>
+                  <h2
+                    className={`text-3xl font-bold tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}
+                  >
+                    Edit Task
+                  </h2>
                 </motion.div>
                 <motion.button
                   whileHover={{ scale: 1.15, rotate: 90 }}
@@ -119,7 +129,9 @@ const TaskEditModal = ({
                       : 'hover:bg-slate-200/70 border-slate-300 hover:border-slate-400 hover:shadow-black/10'
                   }`}
                 >
-                  <X className={`w-6 h-6 ${isDark ? 'text-blue-400 hover:text-blue-300' : 'text-slate-700 hover:text-slate-900'}`} />
+                  <X
+                    className={`w-6 h-6 ${isDark ? 'text-blue-400 hover:text-blue-300' : 'text-slate-700 hover:text-slate-900'}`}
+                  />
                 </motion.button>
               </div>
 
@@ -133,7 +145,11 @@ const TaskEditModal = ({
                   className="grid grid-cols-5 gap-4"
                 >
                   <div className="col-span-4">
-                    <label className={`block text-sm font-bold mb-3 tracking-wide ${isDark ? 'text-gray-200' : 'text-slate-800'}`}>📝 Task Title</label>
+                    <label
+                      className={`block text-sm font-bold mb-3 tracking-wide ${isDark ? 'text-gray-200' : 'text-slate-800'}`}
+                    >
+                      📝 Task Title
+                    </label>
                     <input
                       type="text"
                       value={editTitle}
@@ -150,7 +166,11 @@ const TaskEditModal = ({
                     />
                   </div>
                   <div>
-                    <label className={`block text-sm font-bold mb-3 tracking-wide ${isDark ? 'text-gray-200' : 'text-slate-800'}`}>✨ Emoji</label>
+                    <label
+                      className={`block text-sm font-bold mb-3 tracking-wide ${isDark ? 'text-gray-200' : 'text-slate-800'}`}
+                    >
+                      ✨ Emoji
+                    </label>
                     <input
                       type="text"
                       value={editEmoji}
@@ -172,7 +192,11 @@ const TaskEditModal = ({
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.15 }}
                 >
-                  <label className={`block text-sm font-bold mb-4 tracking-wide ${isDark ? 'text-gray-200' : 'text-slate-800'}`}>📊 Status</label>
+                  <label
+                    className={`block text-sm font-bold mb-4 tracking-wide ${isDark ? 'text-gray-200' : 'text-slate-800'}`}
+                  >
+                    📊 Status
+                  </label>
                   <div className="grid grid-cols-3 gap-3">
                     {Object.entries(TASK_STATUSES).map(([key, config]) => (
                       <motion.button
@@ -190,7 +214,9 @@ const TaskEditModal = ({
                         }`}
                       >
                         <div className="text-2xl">{config.icon}</div>
-                        <div className="text-xs leading-tight">{config.label}</div>
+                        <div className="text-xs leading-tight">
+                          {config.label}
+                        </div>
                       </motion.button>
                     ))}
                   </div>
@@ -202,7 +228,11 @@ const TaskEditModal = ({
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.15 }}
                 >
-                  <label className={`block text-sm font-bold mb-4 tracking-wide ${isDark ? 'text-gray-200' : 'text-slate-800'}`}>📂 Category</label>
+                  <label
+                    className={`block text-sm font-bold mb-4 tracking-wide ${isDark ? 'text-gray-200' : 'text-slate-800'}`}
+                  >
+                    📂 Category
+                  </label>
                   <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                     {Object.entries(TASK_CATEGORIES).map(([key, category]) => (
                       <motion.button
@@ -222,7 +252,9 @@ const TaskEditModal = ({
                         }`}
                       >
                         <div className="text-xl">{category.emoji}</div>
-                        <div className="text-xs leading-tight">{category.label}</div>
+                        <div className="text-xs leading-tight">
+                          {category.label}
+                        </div>
                       </motion.button>
                     ))}
                   </div>
@@ -234,7 +266,11 @@ const TaskEditModal = ({
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.15 }}
                 >
-                  <label className={`block text-sm font-bold mb-4 tracking-wide ${isDark ? 'text-gray-200' : 'text-slate-800'}`}>⚡ Priority</label>
+                  <label
+                    className={`block text-sm font-bold mb-4 tracking-wide ${isDark ? 'text-gray-200' : 'text-slate-800'}`}
+                  >
+                    ⚡ Priority
+                  </label>
                   <div className="grid grid-cols-3 gap-3">
                     {Object.entries(TASK_PRIORITIES).map(([key, priority]) => (
                       <motion.button
@@ -245,14 +281,34 @@ const TaskEditModal = ({
                         onClick={() => setEditPriority(key)}
                         className="px-4 py-3.5 rounded-3xl text-xs font-bold transition-all border-2 flex flex-col items-center gap-2"
                         style={{
-                          backgroundColor: editPriority === key ? `${priority.color}40` : (isDark ? 'rgba(107, 114, 128, 0.1)' : 'rgba(255, 255, 255, 0.85)'),
-                          borderColor: editPriority === key ? priority.color : (isDark ? 'rgba(107, 114, 128, 0.5)' : 'rgba(203, 213, 225, 1)'),
-                          color: editPriority === key ? priority.color : (isDark ? 'rgb(156, 163, 175)' : 'rgb(51, 65, 85)'),
-                          boxShadow: editPriority === key ? `0 8px 16px ${priority.color}30` : 'none'
+                          backgroundColor:
+                            editPriority === key
+                              ? `${priority.color}40`
+                              : isDark
+                                ? 'rgba(107, 114, 128, 0.1)'
+                                : 'rgba(255, 255, 255, 0.85)',
+                          borderColor:
+                            editPriority === key
+                              ? priority.color
+                              : isDark
+                                ? 'rgba(107, 114, 128, 0.5)'
+                                : 'rgba(203, 213, 225, 1)',
+                          color:
+                            editPriority === key
+                              ? priority.color
+                              : isDark
+                                ? 'rgb(156, 163, 175)'
+                                : 'rgb(51, 65, 85)',
+                          boxShadow:
+                            editPriority === key
+                              ? `0 8px 16px ${priority.color}30`
+                              : 'none',
                         }}
                       >
                         <div className="text-xl">{priority.emoji}</div>
-                        <div className="text-xs leading-tight">{priority.label}</div>
+                        <div className="text-xs leading-tight">
+                          {priority.label}
+                        </div>
                       </motion.button>
                     ))}
                   </div>
@@ -264,29 +320,37 @@ const TaskEditModal = ({
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.15 }}
                 >
-                  <label className={`block text-sm font-bold mb-4 tracking-wide ${isDark ? 'text-gray-200' : 'text-slate-800'}`}>🕐 Time Slot</label>
+                  <label
+                    className={`block text-sm font-bold mb-4 tracking-wide ${isDark ? 'text-gray-200' : 'text-slate-800'}`}
+                  >
+                    🕐 Time Slot
+                  </label>
                   <div className="grid grid-cols-4 gap-3">
-                    {Object.entries(TASK_TIMESLOTS).map(([value, slot]) => ({ value, ...slot })).map(slot => (
-                      <motion.button
-                        key={slot.value}
-                        whileHover={{ scale: 1.08, y: -2 }}
-                        whileTap={{ scale: 0.93 }}
-                        transition={{ duration: 0.1 }}
-                        onClick={() => setEditTimeslot(slot.value)}
-                        className={`px-4 py-3.5 rounded-3xl text-xs font-bold transition-all border-2 flex flex-col items-center gap-2 ${
-                          editTimeslot === slot.value
-                            ? isDark
-                              ? 'bg-purple-500/30 border-purple-500 text-purple-300 shadow-lg shadow-purple-500/20'
-                              : 'bg-slate-900 border-slate-700 text-white shadow-lg shadow-black/10'
-                            : isDark
-                              ? 'bg-gray-800/50 border-gray-700/50 text-gray-400 hover:border-gray-600/70'
-                              : 'bg-white/80 border-slate-300 text-slate-700 hover:border-slate-400'
-                        }`}
-                      >
-                        <div className="text-xl">{slot.emoji}</div>
-                        <div className="text-xs leading-tight">{slot.label}</div>
-                      </motion.button>
-                    ))}
+                    {Object.entries(TASK_TIMESLOTS)
+                      .map(([value, slot]) => ({ value, ...slot }))
+                      .map((slot) => (
+                        <motion.button
+                          key={slot.value}
+                          whileHover={{ scale: 1.08, y: -2 }}
+                          whileTap={{ scale: 0.93 }}
+                          transition={{ duration: 0.1 }}
+                          onClick={() => setEditTimeslot(slot.value)}
+                          className={`px-4 py-3.5 rounded-3xl text-xs font-bold transition-all border-2 flex flex-col items-center gap-2 ${
+                            editTimeslot === slot.value
+                              ? isDark
+                                ? 'bg-purple-500/30 border-purple-500 text-purple-300 shadow-lg shadow-purple-500/20'
+                                : 'bg-slate-900 border-slate-700 text-white shadow-lg shadow-black/10'
+                              : isDark
+                                ? 'bg-gray-800/50 border-gray-700/50 text-gray-400 hover:border-gray-600/70'
+                                : 'bg-white/80 border-slate-300 text-slate-700 hover:border-slate-400'
+                          }`}
+                        >
+                          <div className="text-xl">{slot.emoji}</div>
+                          <div className="text-xs leading-tight">
+                            {slot.label}
+                          </div>
+                        </motion.button>
+                      ))}
                   </div>
                 </motion.div>
 
@@ -312,7 +376,10 @@ const TaskEditModal = ({
                     Cancel
                   </motion.button>
                   <motion.button
-                    whileHover={{ scale: 1.05, boxShadow: '0 20px 40px rgba(34, 197, 94, 0.3)' }}
+                    whileHover={{
+                      scale: 1.05,
+                      boxShadow: '0 20px 40px rgba(34, 197, 94, 0.3)',
+                    }}
                     whileTap={{ scale: 0.95 }}
                     transition={{ duration: 0.1 }}
                     onClick={handleSave}

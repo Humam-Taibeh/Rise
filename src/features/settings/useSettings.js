@@ -25,13 +25,19 @@ export const toRow = (settings) =>
   Object.fromEntries(
     Object.entries(settings)
       .filter(([key]) => key in COLUMNS)
-      .map(([key, value]) => [COLUMNS[key], key === 'displayName' ? value?.trim() || null : value])
+      .map(([key, value]) => [
+        COLUMNS[key],
+        key === 'displayName' ? value?.trim() || null : value,
+      ])
   );
 
 /** user_settings row -> app settings object (missing values use defaults). */
 export const fromRow = (row) =>
   Object.fromEntries(
-    Object.entries(COLUMNS).map(([key, column]) => [key, row?.[column] ?? DEFAULT_SETTINGS[key]])
+    Object.entries(COLUMNS).map(([key, column]) => [
+      key,
+      row?.[column] ?? DEFAULT_SETTINGS[key],
+    ])
   );
 
 export const useSettings = (user) => {
@@ -78,7 +84,10 @@ export const useSettings = (user) => {
 
       const { error: err } = await supabase
         .from(DB_TABLES.settings)
-        .upsert({ user_id: user.id, ...toRow(patch) }, { onConflict: 'user_id' });
+        .upsert(
+          { user_id: user.id, ...toRow(patch) },
+          { onConflict: 'user_id' }
+        );
 
       if (err) {
         logger.error('save settings', err);
@@ -91,7 +100,10 @@ export const useSettings = (user) => {
     [user]
   );
 
-  const resetSettings = useCallback(() => updateSettings(DEFAULT_SETTINGS), [updateSettings]);
+  const resetSettings = useCallback(
+    () => updateSettings(DEFAULT_SETTINGS),
+    [updateSettings]
+  );
 
   return { settings, updateSettings, resetSettings, error };
 };

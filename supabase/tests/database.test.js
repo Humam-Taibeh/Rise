@@ -80,7 +80,9 @@ const migrate = async (db) => {
 /** Run a query as an authenticated user (or anonymously when uid is null). */
 const as = async (db, uid, sql) => {
   await db.exec(`set role ${uid ? 'authenticated' : 'anon'}`);
-  await db.query(`select set_config('request.jwt.claim.sub', $1, false)`, [uid ?? '']);
+  await db.query(`select set_config('request.jwt.claim.sub', $1, false)`, [
+    uid ?? '',
+  ]);
   try {
     return await db.query(sql);
   } finally {
@@ -109,22 +111,65 @@ const securityChecks = (getDb) => {
   it('shows anonymous callers nothing', async () => {
     const db = getDb();
     for (const table of ['tasks', 'user_settings', 'user_profile']) {
-      expect((await as(db, null, `select * from public.${table}`)).rows).toEqual([]);
+      expect(
+        (await as(db, null, `select * from public.${table}`)).rows
+      ).toEqual([]);
     }
   });
 
   it("blocks reading, changing or deleting another user's rows", async () => {
     const db = getDb();
-    expect((await as(db, ALICE, `select * from public.user_settings where user_id = '${BOB}'`)).rows).toEqual([]);
-    expect((await as(db, ALICE, `update public.tasks set title = 'x' where user_id = '${BOB}'`)).affectedRows).toBe(0);
-    expect((await as(db, ALICE, `delete from public.user_profile where user_id = '${BOB}'`)).affectedRows).toBe(0);
-    expect(await count(db, `select count(*)::int n from public.tasks where user_id = '${BOB}'`)).toBe(1);
+    expect(
+      (
+        await as(
+          db,
+          ALICE,
+          `select * from public.user_settings where user_id = '${BOB}'`
+        )
+      ).rows
+    ).toEqual([]);
+    expect(
+      (
+        await as(
+          db,
+          ALICE,
+          `update public.tasks set title = 'x' where user_id = '${BOB}'`
+        )
+      ).affectedRows
+    ).toBe(0);
+    expect(
+      (
+        await as(
+          db,
+          ALICE,
+          `delete from public.user_profile where user_id = '${BOB}'`
+        )
+      ).affectedRows
+    ).toBe(0);
+    expect(
+      await count(
+        db,
+        `select count(*)::int n from public.tasks where user_id = '${BOB}'`
+      )
+    ).toBe(1);
   });
 
   it('blocks creating rows for, or handing rows to, another user', async () => {
     const db = getDb();
-    await expect(as(db, ALICE, `insert into public.tasks (user_id, title) values ('${BOB}', 'x')`)).rejects.toThrow();
-    await expect(as(db, ALICE, `update public.tasks set user_id = '${BOB}' where user_id = '${ALICE}'`)).rejects.toThrow();
+    await expect(
+      as(
+        db,
+        ALICE,
+        `insert into public.tasks (user_id, title) values ('${BOB}', 'x')`
+      )
+    ).rejects.toThrow();
+    await expect(
+      as(
+        db,
+        ALICE,
+        `update public.tasks set user_id = '${BOB}' where user_id = '${ALICE}'`
+      )
+    ).rejects.toThrow();
   });
 
   it('rejects values outside the allowed sets', async () => {
@@ -158,18 +203,37 @@ const securityChecks = (getDb) => {
 
   it('bumps updated_at on update', async () => {
     const db = getDb();
-    const before = (await db.query(`select updated_at from public.tasks where user_id = '${ALICE}' limit 1`)).rows[0];
+    const before = (
+      await db.query(
+        `select updated_at from public.tasks where user_id = '${ALICE}' limit 1`
+      )
+    ).rows[0];
     await new Promise((r) => setTimeout(r, 10));
-    await as(db, ALICE, `update public.tasks set status = 'completed' where user_id = '${ALICE}'`);
-    const after = (await db.query(`select updated_at from public.tasks where user_id = '${ALICE}' limit 1`)).rows[0];
-    expect(after.updated_at.getTime()).toBeGreaterThan(before.updated_at.getTime());
+    await as(
+      db,
+      ALICE,
+      `update public.tasks set status = 'completed' where user_id = '${ALICE}'`
+    );
+    const after = (
+      await db.query(
+        `select updated_at from public.tasks where user_id = '${ALICE}' limit 1`
+      )
+    ).rows[0];
+    expect(after.updated_at.getTime()).toBeGreaterThan(
+      before.updated_at.getTime()
+    );
   });
 
   it('can re-run every migration without errors or data loss', async () => {
     const db = getDb();
-    const tasksBefore = await count(db, 'select count(*)::int n from public.tasks');
+    const tasksBefore = await count(
+      db,
+      'select count(*)::int n from public.tasks'
+    );
     await migrate(db);
-    expect(await count(db, 'select count(*)::int n from public.tasks')).toBe(tasksBefore);
+    expect(await count(db, 'select count(*)::int n from public.tasks')).toBe(
+      tasksBefore
+    );
   });
 };
 
@@ -183,23 +247,36 @@ describe('fresh database', () => {
     await db.exec(`insert into auth.users (id, email, raw_user_meta_data) values
       ('${ALICE}', 'alice@example.com', '{"full_name": "Alice A."}'),
       ('${BOB}', 'bob@example.com', '{}')`);
-    await db.exec(`insert into public.tasks (user_id, title) values ('${ALICE}', 'a1'), ('${BOB}', 'b1')`);
+    await db.exec(
+      `insert into public.tasks (user_id, title) values ('${ALICE}', 'a1'), ('${BOB}', 'b1')`
+    );
   });
 
   afterAll(() => db.close());
 
   it('provisions settings and profile rows on sign-up', async () => {
-    const { rows } = await db.query('select user_id, display_name from public.user_settings order by user_id');
+    const { rows } = await db.query(
+      'select user_id, display_name from public.user_settings order by user_id'
+    );
     expect(rows).toEqual([
       { user_id: ALICE, display_name: 'Alice A.' },
       { user_id: BOB, display_name: null },
     ]);
-    expect(await count(db, 'select count(*)::int n from public.user_profile')).toBe(2);
+    expect(
+      await count(db, 'select count(*)::int n from public.user_profile')
+    ).toBe(2);
   });
 
   it('gives new tasks valid defaults', async () => {
-    const { rows } = await db.query(`select status, timeslot, priority, category from public.tasks limit 1`);
-    expect(rows[0]).toEqual({ status: 'processing', timeslot: 'all', priority: 'medium', category: 'other' });
+    const { rows } = await db.query(
+      `select status, timeslot, priority, category from public.tasks limit 1`
+    );
+    expect(rows[0]).toEqual({
+      status: 'processing',
+      timeslot: 'all',
+      priority: 'medium',
+      category: 'other',
+    });
   });
 
   securityChecks(() => db);
@@ -212,7 +289,9 @@ describe('legacy database upgrade', () => {
     db = new PGlite();
     await db.exec(SUPABASE_STUB);
     await db.exec(LEGACY_SCHEMA);
-    await db.exec(`insert into auth.users (id, email) values ('${ALICE}', 'a@x.com'), ('${BOB}', 'b@x.com')`);
+    await db.exec(
+      `insert into auth.users (id, email) values ('${ALICE}', 'a@x.com'), ('${BOB}', 'b@x.com')`
+    );
     await db.exec(`
       insert into user_settings (user_id, displayName, uiScale) values ('${ALICE}', 'Legacy Alice', 'default'), ('${BOB}', null, 'medium');
       insert into user_profile (user_id, streak, lastActivityDate) values ('${ALICE}', 4, '2026-10-01'), ('${BOB}', 0, null);
@@ -243,17 +322,39 @@ describe('legacy database upgrade', () => {
         'user_profile.streak_recovery_available',
       ])
     );
-    expect(columns.filter((c) => /displayname|uiscale|themecolor|customcolor|lastactivitydate|streakrecovery/.test(c))).toEqual([]);
+    expect(
+      columns.filter((c) =>
+        /displayname|uiscale|themecolor|customcolor|lastactivitydate|streakrecovery/.test(
+          c
+        )
+      )
+    ).toEqual([]);
   });
 
   it('keeps existing data and normalizes invalid values', async () => {
-    const settings = (await db.query(`select display_name, ui_scale, theme_mode from public.user_settings where user_id = '${ALICE}'`)).rows[0];
-    expect(settings).toEqual({ display_name: 'Legacy Alice', ui_scale: 'medium', theme_mode: 'dark' });
+    const settings = (
+      await db.query(
+        `select display_name, ui_scale, theme_mode from public.user_settings where user_id = '${ALICE}'`
+      )
+    ).rows[0];
+    expect(settings).toEqual({
+      display_name: 'Legacy Alice',
+      ui_scale: 'medium',
+      theme_mode: 'dark',
+    });
 
-    const profile = (await db.query(`select streak, last_activity_date from public.user_profile where user_id = '${ALICE}'`)).rows[0];
+    const profile = (
+      await db.query(
+        `select streak, last_activity_date from public.user_profile where user_id = '${ALICE}'`
+      )
+    ).rows[0];
     expect(profile.streak).toBe(4);
 
-    const tasks = (await db.query('select title, status, category from public.tasks order by title')).rows;
+    const tasks = (
+      await db.query(
+        'select title, status, category from public.tasks order by title'
+      )
+    ).rows;
     expect(tasks).toEqual([
       { title: 'bob task', status: 'processing', category: 'other' },
       { title: 'legacy default', status: 'processing', category: 'other' },
@@ -274,8 +375,15 @@ describe('legacy database upgrade', () => {
 
   it('provisions rows for users who sign up after the upgrade', async () => {
     const carol = '33333333-3333-3333-3333-333333333333';
-    await db.exec(`insert into auth.users (id, email) values ('${carol}', 'c@x.com')`);
-    expect(await count(db, `select count(*)::int n from public.user_settings where user_id = '${carol}'`)).toBe(1);
+    await db.exec(
+      `insert into auth.users (id, email) values ('${carol}', 'c@x.com')`
+    );
+    expect(
+      await count(
+        db,
+        `select count(*)::int n from public.user_settings where user_id = '${carol}'`
+      )
+    ).toBe(1);
   });
 
   securityChecks(() => db);

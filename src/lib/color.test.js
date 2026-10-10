@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { hexToRgb, isHexColor, resolveAccentHex, rgbToHex, shadeRgb } from './color.js';
+import {
+  hexToRgb,
+  isHexColor,
+  resolveAccentHex,
+  rgbToHex,
+  shadeRgb,
+} from './color.js';
 
 describe('hexToRgb', () => {
   it('parses hex colors with or without #', () => {

@@ -12,7 +12,10 @@ const CustomColorPicker = ({ label, customColor, selected, onApply }) => {
 
   return (
     <div className="mt-5 p-3 rounded-2xl border border-slate-200/60 dark:border-white/10 flex items-center justify-between gap-3">
-      <label htmlFor="custom-accent" className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+      <label
+        htmlFor="custom-accent"
+        className="text-sm font-semibold text-slate-700 dark:text-slate-300"
+      >
         {label}
       </label>
       <div className="flex items-center gap-3">
@@ -26,7 +29,9 @@ const CustomColorPicker = ({ label, customColor, selected, onApply }) => {
         <motion.button
           onClick={() => onApply(draft)}
           className={`px-3 py-2 rounded-xl text-xs font-bold text-white transition-shadow ${
-            selected && draft === customColor ? 'ring-2 ring-offset-2 ring-slate-900 dark:ring-white ring-offset-transparent' : ''
+            selected && draft === customColor
+              ? 'ring-2 ring-offset-2 ring-slate-900 dark:ring-white ring-offset-transparent'
+              : ''
           }`}
           style={{ backgroundColor: draft }}
           whileHover={{ scale: 1.05 }}

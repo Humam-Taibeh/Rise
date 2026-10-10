@@ -19,7 +19,11 @@ import TaskFilters from '../tasks/TaskFilters.jsx';
 import AddTaskModal from '../tasks/AddTaskModal.jsx';
 import TaskAnalyticsDashboard from '../tasks/TaskAnalyticsDashboard.jsx';
 import { useTasks } from '../tasks/useTasks.js';
-import { EMPTY_FILTERS, filterTasks, hasActiveFilters } from '../tasks/taskConfig.js';
+import {
+  EMPTY_FILTERS,
+  filterTasks,
+  hasActiveFilters,
+} from '../tasks/taskConfig.js';
 import StreakModal from '../streak/StreakModal.jsx';
 import { useStreak } from '../streak/useStreak.js';
 import { getLevelByStreak } from '../streak/levels.js';
@@ -28,9 +32,23 @@ import { useSettings } from '../settings/useSettings.js';
 
 const DashboardPage = ({ user }) => {
   const { isDark, setThemeMode, setAccent, theme } = useTheme();
-  const { tasks, error: taskError, clearError, fetchTasks, addTask, updateTask, deleteTask } = useTasks(user);
-  const { settings, updateSettings, resetSettings, error: settingsError } = useSettings(user);
-  const { streak, lastActivityDate, recoveryAvailable, markActivity } = useStreak(user);
+  const {
+    tasks,
+    error: taskError,
+    clearError,
+    fetchTasks,
+    addTask,
+    updateTask,
+    deleteTask,
+  } = useTasks(user);
+  const {
+    settings,
+    updateSettings,
+    resetSettings,
+    error: settingsError,
+  } = useSettings(user);
+  const { streak, lastActivityDate, recoveryAvailable, markActivity } =
+    useStreak(user);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [streakModalOpen, setStreakModalOpen] = useState(false);
@@ -52,21 +70,33 @@ const DashboardPage = ({ user }) => {
     setAccent(settings.themeColor, settings.customColor);
   }, [settings.themeColor, settings.customColor, setAccent]);
 
-  const displayName = settings.displayName || user.email?.split('@')[0] || 'friend';
+  const displayName =
+    settings.displayName || user.email?.split('@')[0] || 'friend';
   const language = settings.language;
 
   // Pick a new greeting only when the name or language changes.
-  const greeting = useMemo(() => getGreetingPhrase(language, displayName), [language, displayName]);
+  const greeting = useMemo(
+    () => getGreetingPhrase(language, displayName),
+    [language, displayName]
+  );
 
-  const filteredTasks = useMemo(() => filterTasks(tasks, filters), [tasks, filters]);
+  const filteredTasks = useMemo(
+    () => filterTasks(tasks, filters),
+    [tasks, filters]
+  );
   const filtersActive = hasActiveFilters(filters);
   const completedCount = tasks.filter((t) => t.status === 'completed').length;
-  const progress = tasks.length > 0 ? Math.round((completedCount / tasks.length) * 100) : 0;
+  const progress =
+    tasks.length > 0 ? Math.round((completedCount / tasks.length) * 100) : 0;
 
   const handleUpdateTask = async (taskId, updates) => {
     const before = tasks.find((t) => t.id === taskId);
     const saved = await updateTask(taskId, updates);
-    if (saved && updates.status === 'completed' && before?.status !== 'completed') {
+    if (
+      saved &&
+      updates.status === 'completed' &&
+      before?.status !== 'completed'
+    ) {
       markActivity();
     }
     return saved;
@@ -77,17 +107,29 @@ const DashboardPage = ({ user }) => {
       exportedAt: new Date().toISOString(),
       app: APP_INFO.name,
       settings,
-      tasks: tasks.map(({ title, emoji, status, category, priority, timeslot, created_at }) => ({
-        title,
-        emoji,
-        status,
-        category,
-        priority,
-        timeslot,
-        created_at,
-      })),
+      tasks: tasks.map(
+        ({
+          title,
+          emoji,
+          status,
+          category,
+          priority,
+          timeslot,
+          created_at,
+        }) => ({
+          title,
+          emoji,
+          status,
+          category,
+          priority,
+          timeslot,
+          created_at,
+        })
+      ),
     };
-    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+    );
     const link = document.createElement('a');
     link.href = url;
     link.download = `rise-export-${new Date().toISOString().slice(0, 10)}.json`;
@@ -122,7 +164,10 @@ const DashboardPage = ({ user }) => {
           onStreakClick={() => setStreakModalOpen(true)}
         />
 
-        <main className="flex-grow px-6 py-8 relative z-10" dir={language === 'ar' ? 'rtl' : 'ltr'}>
+        <main
+          className="flex-grow px-6 py-8 relative z-10"
+          dir={language === 'ar' ? 'rtl' : 'ltr'}
+        >
           <AnimatePresence>
             {taskError && (
               <motion.div
@@ -132,8 +177,13 @@ const DashboardPage = ({ user }) => {
                 exit={{ opacity: 0, y: -10 }}
                 className="mb-6 p-3 app-card-slim border-red-500/40 bg-red-500/10 flex items-center justify-between gap-4"
               >
-                <span className="text-sm font-semibold text-red-600 dark:text-red-300">{taskError}</span>
-                <button onClick={clearError} className="text-xs font-bold underline text-red-600 dark:text-red-300">
+                <span className="text-sm font-semibold text-red-600 dark:text-red-300">
+                  {taskError}
+                </span>
+                <button
+                  onClick={clearError}
+                  className="text-xs font-bold underline text-red-600 dark:text-red-300"
+                >
                   Dismiss
                 </button>
               </motion.div>
@@ -153,7 +203,10 @@ const DashboardPage = ({ user }) => {
             </motion.button>
 
             <div className="flex items-center gap-3">
-              <span className="text-sm font-semibold text-slate-600 dark:text-slate-300" aria-live="polite">
+              <span
+                className="text-sm font-semibold text-slate-600 dark:text-slate-300"
+                aria-live="polite"
+              >
                 {completedCount}/{tasks.length} done · {progress}%
               </span>
               <motion.button
@@ -167,7 +220,9 @@ const DashboardPage = ({ user }) => {
                     : 'border-slate-200/60 dark:border-slate-600/30 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50'
                 }`}
               >
-                <span className="text-lg" aria-hidden="true">📊</span>
+                <span className="text-lg" aria-hidden="true">
+                  📊
+                </span>
                 Analytics
               </motion.button>
               <motion.button
@@ -181,14 +236,22 @@ const DashboardPage = ({ user }) => {
                     : 'border-slate-200/60 dark:border-slate-600/30 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50'
                 }`}
               >
-                <span className="text-lg" aria-hidden="true">🔍</span>
+                <span className="text-lg" aria-hidden="true">
+                  🔍
+                </span>
                 Filters
               </motion.button>
             </div>
           </div>
 
           <AnimatePresence>
-            {showFilters && <TaskFilters filters={filters} onChange={setFilters} language={language} />}
+            {showFilters && (
+              <TaskFilters
+                filters={filters}
+                onChange={setFilters}
+                language={language}
+              />
+            )}
           </AnimatePresence>
 
           <AnimatePresence>
@@ -232,7 +295,9 @@ const DashboardPage = ({ user }) => {
           style={{ color: theme.textSecondary }}
         >
           <span>Designed by {APP_INFO.author}</span>
-          <span>© {new Date().getFullYear()} {APP_INFO.name}</span>
+          <span>
+            © {new Date().getFullYear()} {APP_INFO.name}
+          </span>
         </footer>
       </div>
 
@@ -257,7 +322,11 @@ const DashboardPage = ({ user }) => {
         language={language}
       />
 
-      <AddTaskModal isOpen={addTaskModalOpen} onClose={() => setAddTaskModalOpen(false)} onAddTask={addTask} />
+      <AddTaskModal
+        isOpen={addTaskModalOpen}
+        onClose={() => setAddTaskModalOpen(false)}
+        onAddTask={addTask}
+      />
     </>
   );
 };

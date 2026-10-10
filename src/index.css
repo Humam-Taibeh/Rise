@@ -41,7 +41,9 @@
     line-height: 1.6;
     background-color: var(--bg-primary);
     color: var(--text-primary);
-    transition: background-color 0.3s ease, color 0.3s ease;
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
   }
 
   #root {
@@ -49,7 +51,12 @@
     color: var(--text-primary);
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-weight: 600;
     color: var(--text-primary);
   }
@@ -72,23 +79,38 @@
 
 @layer components {
   .app-card {
-    background: linear-gradient(135deg, var(--surface-1) 0%, var(--surface-2) 60%, var(--surface-3) 100%);
+    background: linear-gradient(
+      135deg,
+      var(--surface-1) 0%,
+      var(--surface-2) 60%,
+      var(--surface-3) 100%
+    );
     border: 1px solid var(--card-border);
     box-shadow: var(--shadow-card);
     border-radius: 1.5rem;
   }
 
   .app-card-slim {
-    background: linear-gradient(135deg, var(--surface-1) 0%, var(--surface-2) 100%);
+    background: linear-gradient(
+      135deg,
+      var(--surface-1) 0%,
+      var(--surface-2) 100%
+    );
     border: 1px solid var(--card-border);
     box-shadow: var(--shadow-card);
     border-radius: 1.25rem;
   }
 
   .app-card-accent {
-    background: linear-gradient(135deg, rgb(var(--accent-main) / 0.15) 0%, rgb(var(--accent-light) / 0.1) 100%);
+    background: linear-gradient(
+      135deg,
+      rgb(var(--accent-main) / 0.15) 0%,
+      rgb(var(--accent-light) / 0.1) 100%
+    );
     border: 1px solid rgb(var(--accent-main) / 0.3);
-    box-shadow: var(--shadow-card-hover), 0 0 20px rgb(var(--accent-main) / 0.15);
+    box-shadow:
+      var(--shadow-card-hover),
+      0 0 20px rgb(var(--accent-main) / 0.15);
     border-radius: 1.5rem;
   }
 
@@ -111,18 +133,36 @@
 }
 
 @keyframes gradient-move {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
 }
 
 @keyframes drift-random {
-  0% { transform: translate(0, 0) scale(1); }
-  20% { transform: translate(30px, -20px) scale(1.1); }
-  40% { transform: translate(-15px, 25px) scale(0.9); }
-  60% { transform: translate(45px, 15px) scale(1.05); }
-  80% { transform: translate(10px, -35px) scale(0.95); }
-  100% { transform: translate(0, 0) scale(1); }
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  20% {
+    transform: translate(30px, -20px) scale(1.1);
+  }
+  40% {
+    transform: translate(-15px, 25px) scale(0.9);
+  }
+  60% {
+    transform: translate(45px, 15px) scale(1.05);
+  }
+  80% {
+    transform: translate(10px, -35px) scale(0.95);
+  }
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

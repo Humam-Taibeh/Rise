@@ -14,9 +14,27 @@ import {
 } from './taskConfig.js';
 
 const tasks = [
-  { id: 1, title: 'Write report', status: 'processing', category: 'work', timeslot: 'morning' },
-  { id: 2, title: 'Gym', status: 'completed', category: 'health', timeslot: 'night' },
-  { id: 3, title: 'Read a paper', status: 'missed', category: 'learning', timeslot: 'all' },
+  {
+    id: 1,
+    title: 'Write report',
+    status: 'processing',
+    category: 'work',
+    timeslot: 'morning',
+  },
+  {
+    id: 2,
+    title: 'Gym',
+    status: 'completed',
+    category: 'health',
+    timeslot: 'night',
+  },
+  {
+    id: 3,
+    title: 'Read a paper',
+    status: 'missed',
+    category: 'learning',
+    timeslot: 'all',
+  },
 ];
 
 describe('filterTasks', () => {
@@ -25,16 +43,32 @@ describe('filterTasks', () => {
   });
 
   it('searches titles case-insensitively', () => {
-    expect(filterTasks(tasks, { ...EMPTY_FILTERS, query: '  REPORT ' }).map((t) => t.id)).toEqual([1]);
+    expect(
+      filterTasks(tasks, { ...EMPTY_FILTERS, query: '  REPORT ' }).map(
+        (t) => t.id
+      )
+    ).toEqual([1]);
   });
 
   it('filters by status, category and time slot together', () => {
-    expect(filterTasks(tasks, { ...EMPTY_FILTERS, status: 'processing' }).map((t) => t.id)).toEqual([1]);
-    expect(filterTasks(tasks, { ...EMPTY_FILTERS, category: 'health', timeslot: 'night' }).map((t) => t.id)).toEqual([2]);
+    expect(
+      filterTasks(tasks, { ...EMPTY_FILTERS, status: 'processing' }).map(
+        (t) => t.id
+      )
+    ).toEqual([1]);
+    expect(
+      filterTasks(tasks, {
+        ...EMPTY_FILTERS,
+        category: 'health',
+        timeslot: 'night',
+      }).map((t) => t.id)
+    ).toEqual([2]);
   });
 
   it('treats the "all day" time slot as a value, not as "any"', () => {
-    expect(filterTasks(tasks, { ...EMPTY_FILTERS, timeslot: 'all' }).map((t) => t.id)).toEqual([3]);
+    expect(
+      filterTasks(tasks, { ...EMPTY_FILTERS, timeslot: 'all' }).map((t) => t.id)
+    ).toEqual([3]);
   });
 });
 
@@ -66,12 +100,20 @@ describe('task vocabulary', () => {
 
   it('matches the CHECK constraints in the database migration', () => {
     const sql = fs.readFileSync(
-      new URL('../../../supabase/migrations/20261010000001_add_check_constraints.sql', import.meta.url),
+      new URL(
+        '../../../supabase/migrations/20261010000001_add_check_constraints.sql',
+        import.meta.url
+      ),
       'utf8'
     );
     const allowed = (column) => {
-      const match = sql.match(new RegExp(`check \\(${column} in \\(([^)]*)\\)\\)`));
-      return match[1].split(',').map((v) => v.trim().replace(/'/g, '')).sort();
+      const match = sql.match(
+        new RegExp(`check \\(${column} in \\(([^)]*)\\)\\)`)
+      );
+      return match[1]
+        .split(',')
+        .map((v) => v.trim().replace(/'/g, ''))
+        .sort();
     };
     expect(allowed('status')).toEqual(Object.keys(TASK_STATUSES).sort());
     expect(allowed('category')).toEqual(Object.keys(TASK_CATEGORIES).sort());

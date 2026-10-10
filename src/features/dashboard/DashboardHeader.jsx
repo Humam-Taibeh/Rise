@@ -7,7 +7,14 @@ import HeaderLogo from './HeaderLogo.jsx';
 import HeaderGreeting from './HeaderGreeting.jsx';
 import HeaderStats from './HeaderStats.jsx';
 
-const DashboardHeader = ({ sizes, greeting, streak, currentLevel, onSettingsClick, onStreakClick }) => {
+const DashboardHeader = ({
+  sizes,
+  greeting,
+  streak,
+  currentLevel,
+  onSettingsClick,
+  onStreakClick,
+}) => {
   const { isDark } = useTheme();
 
   return (

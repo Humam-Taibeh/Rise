@@ -8,14 +8,16 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Trash2, Edit2, AlertCircle } from 'lucide-react';
 import { useTheme } from '../../theme/ThemeContext.jsx';
-import { TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES, TASK_TIMESLOTS, statusBadgeClass } from './taskConfig.js';
+import {
+  TASK_CATEGORIES,
+  TASK_PRIORITIES,
+  TASK_STATUSES,
+  TASK_TIMESLOTS,
+  statusBadgeClass,
+} from './taskConfig.js';
 import TaskEditModal from './TaskEditModal.jsx';
 
-const TaskCard = ({
-  task,
-  onEdit,
-  onDelete
-}) => {
+const TaskCard = ({ task, onEdit, onDelete }) => {
   const [isDeleting, setIsDeleting] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
@@ -45,14 +47,20 @@ const TaskCard = ({
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: -20, scale: 0.9 }}
         transition={{ type: 'spring', damping: 22, stiffness: 320 }}
-        whileHover={{ y: -6, scale: 1.01, boxShadow: 'var(--shadow-card-hover)' }}
+        whileHover={{
+          y: -6,
+          scale: 1.01,
+          boxShadow: 'var(--shadow-card-hover)',
+        }}
         className={`relative group rounded-3xl border transition-all duration-300 overflow-hidden backdrop-blur-2xl app-card ${isDark ? 'hover:border-blue-400/35' : 'hover:border-blue-300/70'}`}
       >
-        <div className={`absolute inset-0 ${isDark ? 'bg-gradient-to-br from-white/5 via-transparent to-white/0' : 'bg-gradient-to-br from-white/10 via-transparent to-white/0'} pointer-events-none`} />
+        <div
+          className={`absolute inset-0 ${isDark ? 'bg-gradient-to-br from-white/5 via-transparent to-white/0' : 'bg-gradient-to-br from-white/10 via-transparent to-white/0'} pointer-events-none`}
+        />
         <div
           className="absolute inset-x-0 top-0 h-[2px] opacity-80"
           style={{
-            background: `linear-gradient(90deg, ${priorityColor}00 0%, ${priorityColor} 45%, rgb(var(--accent-main)) 100%)`
+            background: `linear-gradient(90deg, ${priorityColor}00 0%, ${priorityColor} 45%, rgb(var(--accent-main)) 100%)`,
           }}
         />
 
@@ -68,7 +76,9 @@ const TaskCard = ({
                 {task.emoji || '✨'}
               </motion.span>
               <div className="flex-1 min-w-0">
-                <h3 className={`font-bold text-sm leading-snug break-words transition-colors duration-200 ${isDark ? 'text-white hover:text-blue-100' : 'text-slate-900 hover:text-blue-700'}`}>
+                <h3
+                  className={`font-bold text-sm leading-snug break-words transition-colors duration-200 ${isDark ? 'text-white hover:text-blue-100' : 'text-slate-900 hover:text-blue-700'}`}
+                >
                   {task.title}
                 </h3>
               </div>
@@ -76,7 +86,12 @@ const TaskCard = ({
             <div className="flex items-start gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
               {/* Edit Button */}
               <motion.button
-                whileHover={{ scale: 1.15, backgroundColor: isDark ? 'rgba(59, 130, 246, 0.25)' : 'rgba(59, 130, 246, 0.15)' }}
+                whileHover={{
+                  scale: 1.15,
+                  backgroundColor: isDark
+                    ? 'rgba(59, 130, 246, 0.25)'
+                    : 'rgba(59, 130, 246, 0.15)',
+                }}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => setShowEditModal(true)}
                 title="Edit task"
@@ -87,7 +102,12 @@ const TaskCard = ({
               </motion.button>
               {/* Delete Button */}
               <motion.button
-                whileHover={{ scale: 1.15, backgroundColor: isDark ? 'rgba(239, 68, 68, 0.25)' : 'rgba(239, 68, 68, 0.15)' }}
+                whileHover={{
+                  scale: 1.15,
+                  backgroundColor: isDark
+                    ? 'rgba(239, 68, 68, 0.25)'
+                    : 'rgba(239, 68, 68, 0.15)',
+                }}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => setShowDeleteConfirm(true)}
                 title="Delete task"
@@ -107,7 +127,9 @@ const TaskCard = ({
               transition={{ type: 'spring', stiffness: 300, damping: 20 }}
               className={`px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap flex items-center gap-1.5 backdrop-blur-md ${statusBadgeClass(task.status, isDark)}`}
             >
-              <span className="text-xs" aria-hidden="true">{currentStatus.icon}</span>
+              <span className="text-xs" aria-hidden="true">
+                {currentStatus.icon}
+              </span>
               <span>{currentStatus.label}</span>
             </motion.div>
             {/* Category Emoji */}
@@ -118,7 +140,9 @@ const TaskCard = ({
                 className={`px-2.5 py-1.5 ${isDark ? 'bg-blue-500/10 border border-blue-500/25' : 'bg-blue-50 border border-blue-200/70'} rounded-3xl flex items-center backdrop-blur-lg hover:shadow-md ${isDark ? 'hover:shadow-blue-500/20' : 'hover:shadow-blue-300/25'} transition-all`}
                 title={TASK_CATEGORIES[task.category].label}
               >
-                <span className="text-base">{TASK_CATEGORIES[task.category].emoji}</span>
+                <span className="text-base">
+                  {TASK_CATEGORIES[task.category].emoji}
+                </span>
               </motion.div>
             )}
 
@@ -129,13 +153,21 @@ const TaskCard = ({
                 whileTap={{ scale: 0.95 }}
                 className="px-2.5 py-1.5 rounded-3xl flex items-center border backdrop-blur-lg transition-all hover:shadow-md"
                 style={{
-                  backgroundColor: isDark ? `${priorityColor}15` : `${priorityColor}10`,
-                  borderColor: isDark ? `${priorityColor}30` : `${priorityColor}40`,
-                  boxShadow: isDark ? `0 10px 22px -12px ${priorityColor}35` : `0 10px 22px -12px ${priorityColor}25`
+                  backgroundColor: isDark
+                    ? `${priorityColor}15`
+                    : `${priorityColor}10`,
+                  borderColor: isDark
+                    ? `${priorityColor}30`
+                    : `${priorityColor}40`,
+                  boxShadow: isDark
+                    ? `0 10px 22px -12px ${priorityColor}35`
+                    : `0 10px 22px -12px ${priorityColor}25`,
                 }}
                 title={TASK_PRIORITIES[task.priority].label}
               >
-                <span className="text-base">{TASK_PRIORITIES[task.priority].emoji}</span>
+                <span className="text-base">
+                  {TASK_PRIORITIES[task.priority].emoji}
+                </span>
               </motion.div>
             )}
 
@@ -151,7 +183,6 @@ const TaskCard = ({
               </motion.div>
             )}
           </div>
-
         </div>
 
         {/* Delete Confirmation Modal */}
@@ -175,10 +206,20 @@ const TaskCard = ({
                 className={`${isDark ? 'bg-gradient-to-br from-red-950/80 to-red-900/40 border border-red-500/30' : 'bg-gradient-to-br from-red-50 to-red-100/50 border border-red-300'} rounded-3xl p-4 max-w-sm cursor-default`}
               >
                 <div className="flex items-center gap-3 mb-4">
-                  <AlertCircle className={`w-6 h-6 ${isDark ? 'text-red-400' : 'text-red-600'} flex-shrink-0`} />
+                  <AlertCircle
+                    className={`w-6 h-6 ${isDark ? 'text-red-400' : 'text-red-600'} flex-shrink-0`}
+                  />
                   <div>
-                    <h4 className={`font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>Delete Task?</h4>
-                    <p className={`text-sm ${isDark ? 'text-red-300' : 'text-red-600'}`}>This action cannot be undone</p>
+                    <h4
+                      className={`font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}
+                    >
+                      Delete Task?
+                    </h4>
+                    <p
+                      className={`text-sm ${isDark ? 'text-red-300' : 'text-red-600'}`}
+                    >
+                      This action cannot be undone
+                    </p>
                   </div>
                 </div>
                 <div className="flex gap-2">

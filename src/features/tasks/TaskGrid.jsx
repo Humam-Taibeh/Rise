@@ -8,7 +8,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from '../../theme/ThemeContext.jsx';
 import TaskCard from './TaskCard.jsx';
 
-const TaskGrid = ({ tasks = [], onUpdateTask, onDeleteTask, isFiltered = false }) => {
+const TaskGrid = ({
+  tasks = [],
+  onUpdateTask,
+  onDeleteTask,
+  isFiltered = false,
+}) => {
   const { isDark } = useTheme();
 
   const containerVariants = {
@@ -17,9 +22,9 @@ const TaskGrid = ({ tasks = [], onUpdateTask, onDeleteTask, isFiltered = false }
       opacity: 1,
       transition: {
         staggerChildren: 0.05,
-        delayChildren: 0.1
-      }
-    }
+        delayChildren: 0.1,
+      },
+    },
   };
 
   const emptyStateVariants = {
@@ -27,13 +32,15 @@ const TaskGrid = ({ tasks = [], onUpdateTask, onDeleteTask, isFiltered = false }
     visible: {
       opacity: 1,
       scale: 1,
-      transition: { duration: 0.4, ease: 'easeOut' }
-    }
+      transition: { duration: 0.4, ease: 'easeOut' },
+    },
   };
 
   if (tasks.length === 0 && isFiltered) {
     return (
-      <p className={`py-16 text-center text-lg ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+      <p
+        className={`py-16 text-center text-lg ${isDark ? 'text-gray-300' : 'text-gray-600'}`}
+      >
         No tasks match these filters.
       </p>
     );
@@ -62,9 +69,16 @@ const TaskGrid = ({ tasks = [], onUpdateTask, onDeleteTask, isFiltered = false }
           </motion.div>
         </div>
         <div className="max-w-lg">
-          <h3 className={`text-4xl font-bold mb-3 tracking-tight ${isDark ? 'text-white' : 'text-gray-900'}`}>No Tasks Yet</h3>
-          <p className={`text-lg leading-relaxed ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
-            Start your journey to greatness! Click “Add Task” to create your first amazing task.
+          <h3
+            className={`text-4xl font-bold mb-3 tracking-tight ${isDark ? 'text-white' : 'text-gray-900'}`}
+          >
+            No Tasks Yet
+          </h3>
+          <p
+            className={`text-lg leading-relaxed ${isDark ? 'text-gray-300' : 'text-gray-600'}`}
+          >
+            Start your journey to greatness! Click “Add Task” to create your
+            first amazing task.
           </p>
         </div>
         <div className="mt-10 flex flex-col gap-3 items-center">

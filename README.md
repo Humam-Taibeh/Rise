@@ -43,18 +43,18 @@
 
 ## Tech stack
 
-| Layer | Choice |
-| --- | --- |
-| UI | React 18, Tailwind CSS 3, Framer Motion, Lucide icons |
-| Build | Vite 6 |
-| Backend | Supabase: Auth and Postgres with Row Level Security |
+| Layer   | Choice                                                                          |
+| ------- | ------------------------------------------------------------------------------- |
+| UI      | React 18, Tailwind CSS 3, Framer Motion, Lucide icons                           |
+| Build   | Vite 6                                                                          |
+| Backend | Supabase: Auth and Postgres with Row Level Security                             |
 | Quality | ESLint, Vitest, PGlite (in-process Postgres for database tests), GitHub Actions |
 
 ## How the data is protected
 
 All data lives in three tables: `tasks`, `user_settings` and `user_profile`. Row Level Security is enabled on each, with a single policy that lets a signed-in user read and write **only their own rows**; anonymous requests see nothing. A trigger creates the settings and profile rows when a user signs up, and `CHECK` constraints reject values the app does not support.
 
-The browser only ever holds the public *anon* key. Access control is enforced by the database policies, not by the client.
+The browser only ever holds the public _anon_ key. Access control is enforced by the database policies, not by the client.
 
 These guarantees are covered by tests that run the real migrations against Postgres and try to read, change, delete and create other users' data — see [`supabase/tests/database.test.js`](supabase/tests/database.test.js).
 
@@ -74,13 +74,13 @@ These guarantees are covered by tests that run the real migrations against Postg
    cp .env.example .env
    ```
 
-   Fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from *Project Settings → API* in Supabase. Without them the app shows setup instructions instead of starting.
+   Fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from _Project Settings → API_ in Supabase. Without them the app shows setup instructions instead of starting.
 
 3. **Create the database schema** — run the files in [`supabase/migrations`](supabase/migrations) in filename order, either with the [Supabase CLI](https://supabase.com/docs/guides/cli) (`supabase link` then `supabase db push`) or by pasting each file into the Supabase SQL editor.
 
    If your database was created with the old root-level SQL scripts from earlier versions of this repo, run the same migrations: they rename the old columns and keep your data.
 
-4. **Configure Supabase Auth** (*Authentication → URL Configuration*): add your local and deployed URLs (for example `http://localhost:5173`) to **Redirect URLs** so email confirmation and password-reset links return to the app. To use Google sign-in, enable the Google provider under *Authentication → Providers*.
+4. **Configure Supabase Auth** (_Authentication → URL Configuration_): add your local and deployed URLs (for example `http://localhost:5173`) to **Redirect URLs** so email confirmation and password-reset links return to the app. To use Google sign-in, enable the Google provider under _Authentication → Providers_.
 
 5. **Run the app**
 
@@ -90,14 +90,14 @@ These guarantees are covered by tests that run the real migrations against Postg
 
 ## Scripts
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Start the development server |
-| `npm run build` | Production build into `dist/` |
-| `npm run preview` | Serve the production build locally |
-| `npm run lint` | ESLint with zero warnings allowed |
-| `npm test` | Unit tests and database tests (Vitest) |
-| `npm run format` | Format the code with Prettier |
+| Command           | What it does                           |
+| ----------------- | -------------------------------------- |
+| `npm run dev`     | Start the development server           |
+| `npm run build`   | Production build into `dist/`          |
+| `npm run preview` | Serve the production build locally     |
+| `npm run lint`    | ESLint with zero warnings allowed      |
+| `npm test`        | Unit tests and database tests (Vitest) |
+| `npm run format`  | Format the code with Prettier          |
 
 ## Project structure
 

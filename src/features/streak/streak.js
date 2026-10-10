@@ -40,7 +40,12 @@ export const recordActivity = (state, today) => {
     next = 1;
   }
 
-  return { streak: next, lastActivityDate: today, recoveryAvailable, changed: true };
+  return {
+    streak: next,
+    lastActivityDate: today,
+    recoveryAvailable,
+    changed: true,
+  };
 };
 
 /**
@@ -67,8 +72,13 @@ export const recentDays = (state, today, count = 7) => {
   const days = [];
   for (let offset = count - 1; offset >= 0; offset--) {
     const date = toLocalISODate(new Date(y, m - 1, d - offset));
-    const beforeLast = state.lastActivityDate ? daysBetween(date, state.lastActivityDate) : -1;
-    days.push({ date, active: alive > 0 && beforeLast >= 0 && beforeLast < alive });
+    const beforeLast = state.lastActivityDate
+      ? daysBetween(date, state.lastActivityDate)
+      : -1;
+    days.push({
+      date,
+      active: alive > 0 && beforeLast >= 0 && beforeLast < alive,
+    });
   }
   return days;
 };

@@ -29,7 +29,9 @@ describe('recordActivity', () => {
 
   it('grows across month and year boundaries', () => {
     expect(recordActivity(state(2, '2026-10-31'), '2026-11-01').streak).toBe(3);
-    expect(recordActivity(state(9, '2026-12-31'), '2027-01-01').streak).toBe(10);
+    expect(recordActivity(state(9, '2026-12-31'), '2027-01-01').streak).toBe(
+      10
+    );
   });
 
   it('forgives a single missed day once, consuming the weekly recovery', () => {
@@ -43,7 +45,9 @@ describe('recordActivity', () => {
   });
 
   it('resets after missing two or more days', () => {
-    expect(recordActivity(state(10, '2026-10-01'), '2026-10-07').streak).toBe(1);
+    expect(recordActivity(state(10, '2026-10-01'), '2026-10-07').streak).toBe(
+      1
+    );
   });
 
   it('restores the recovery when activity crosses into a new ISO week', () => {
@@ -83,8 +87,13 @@ describe('recentDays', () => {
   it('returns the last 7 days ending today, oldest first', () => {
     const days = recentDays(state(0, null), '2026-10-07');
     expect(days.map((d) => d.date)).toEqual([
-      '2026-10-01', '2026-10-02', '2026-10-03', '2026-10-04',
-      '2026-10-05', '2026-10-06', '2026-10-07',
+      '2026-10-01',
+      '2026-10-02',
+      '2026-10-03',
+      '2026-10-04',
+      '2026-10-05',
+      '2026-10-06',
+      '2026-10-07',
     ]);
     expect(days.every((d) => !d.active)).toBe(true);
   });
@@ -92,11 +101,15 @@ describe('recentDays', () => {
   it('marks the days of the current streak as active', () => {
     const days = recentDays(state(3, '2026-10-06'), '2026-10-07');
     expect(days.filter((d) => d.active).map((d) => d.date)).toEqual([
-      '2026-10-04', '2026-10-05', '2026-10-06',
+      '2026-10-04',
+      '2026-10-05',
+      '2026-10-06',
     ]);
   });
 
   it('marks nothing once the streak is broken', () => {
-    expect(recentDays(state(5, '2026-09-20'), '2026-10-07').some((d) => d.active)).toBe(false);
+    expect(
+      recentDays(state(5, '2026-09-20'), '2026-10-07').some((d) => d.active)
+    ).toBe(false);
   });
 });

@@ -35,7 +35,9 @@ function App() {
 
     supabase.auth.getSession().then(({ data }) => applySession(data.session));
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'PASSWORD_RECOVERY') setRecoveringPassword(true);
       applySession(session);
     });

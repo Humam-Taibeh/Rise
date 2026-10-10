@@ -11,9 +11,12 @@ const SetupRequired = () => (
         Copy <code className="px-1 rounded bg-white/10">.env.example</code> to{' '}
         <code className="px-1 rounded bg-white/10">.env</code>, fill in{' '}
         <code className="px-1 rounded bg-white/10">VITE_SUPABASE_URL</code> and{' '}
-        <code className="px-1 rounded bg-white/10">VITE_SUPABASE_ANON_KEY</code>, then restart the dev server.
+        <code className="px-1 rounded bg-white/10">VITE_SUPABASE_ANON_KEY</code>
+        , then restart the dev server.
       </p>
-      <p className="text-gray-400 text-sm">See the README for the full setup steps.</p>
+      <p className="text-gray-400 text-sm">
+        See the README for the full setup steps.
+      </p>
     </div>
   </main>
 );

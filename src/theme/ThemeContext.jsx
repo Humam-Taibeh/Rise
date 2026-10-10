@@ -1,7 +1,20 @@
 /* eslint-disable react-refresh/only-export-components -- provider and hook belong together */
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { loadSettings, saveSettings } from '../lib/storage.js';
-import { applyAccent, hexToRgb, resolveAccentHex, rgbToHex, shadeRgb } from '../lib/color.js';
+import {
+  applyAccent,
+  hexToRgb,
+  resolveAccentHex,
+  rgbToHex,
+  shadeRgb,
+} from '../lib/color.js';
 
 const ThemeContext = createContext(null);
 
@@ -74,5 +87,7 @@ export const ThemeProvider = ({ children }) => {
     };
   }, [isDark, accentHex, setThemeMode, setAccent]);
 
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+  return (
+    <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
+  );
 };
