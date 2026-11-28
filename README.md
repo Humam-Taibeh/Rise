@@ -1,4 +1,4 @@
-[🏛️ Back to Main Profile](https://github.com/Humam-Taibeh)
+<a name="top"></a>
 
 <p align="center">
   <img src="public/favicon.svg" width="88" alt="Rise logo: a line climbing step by step towards the sun" />
@@ -10,6 +10,15 @@
   Plan your day, finish your tasks, and build a streak — one step up every day.
 </p>
 
+<div align="center">
+
+[![Back to profile](https://img.shields.io/badge/%E2%86%90%20Profile-24292f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Humam-Taibeh)
+[![Live demo](https://img.shields.io/badge/Live%20demo-2ea44f?style=for-the-badge)](https://rise-pied-theta.vercel.app/)
+[![Quick start](https://img.shields.io/badge/Quick%20start-0969da?style=for-the-badge)](#getting-started)
+[![Report a bug](https://img.shields.io/badge/Report%20a%20bug-b35900?style=for-the-badge)](https://github.com/Humam-Taibeh/Rise/issues/new/choose)
+
+</div>
+
 <p align="center">
   <img alt="React 18" src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white" />
   <img alt="Vite 6" src="https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white" />
@@ -17,10 +26,6 @@
   <img alt="Firebase" src="https://img.shields.io/badge/Firebase-Auth_%2B_Firestore-FFCA28?logo=firebase&logoColor=black" />
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg" /></a>
 </p>
-
-<!-- Live demo: add the link here once the Vercel deployment is public.
-### 🔗 [Live demo](https://rise-app-three.vercel.app/)
--->
 
 <p align="center">
   <img src="docs/screenshots/dashboard.png" width="100%" alt="Rise dashboard with tasks, statuses and the streak counter" />
@@ -142,8 +147,29 @@ firebase.json        Firebase CLI and emulator configuration
 
 The React components are not covered by automated tests.
 
-## License
+## How it was built
 
-[MIT](LICENSE) © Humam Taibeh
+**AI coding tools wrote almost all of the code in this project.** I decide what to build, direct
+the tools with requirements and prompts, and refine the result. I am a third-year Artificial
+Intelligence student, still building my own programming fundamentals.
 
-[🏛️ Back to Main Profile](https://github.com/Humam-Taibeh)
+## License and legal
+
+Code: [MIT](LICENSE) © Humam Taibeh.
+
+| Document                              | What it covers                          |
+| ------------------------------------- | --------------------------------------- |
+| [License](LICENSE)                    | What you may do with the code           |
+| [Disclaimer](DISCLAIMER.md)           | Limits, risks and your responsibility   |
+| [Security](SECURITY.md)               | How to report a vulnerability privately |
+| [Contributing](CONTRIBUTING.md)       | How to propose a change                 |
+| [Code Of Conduct](CODE_OF_CONDUCT.md) | Expected behaviour                      |
+
+---
+
+<div align="center">
+
+[![Back to top](https://img.shields.io/badge/%E2%86%91%20Back%20to%20top-57606a?style=for-the-badge)](#top)
+[![Back to profile](https://img.shields.io/badge/%E2%86%90%20Profile-24292f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Humam-Taibeh)
+
+</div>
