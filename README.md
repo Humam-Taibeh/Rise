@@ -1,30 +1,39 @@
-[🏛️ Back to Main Profile](https://github.com/Humam-Taibeh)
+<a name="top"></a>
 
-<p align="center">
-  <img src="public/favicon.svg" width="88" alt="Rise logo: a line climbing step by step towards the sun" />
-</p>
+<div align="center">
 
-<h1 align="center">Rise</h1>
+<img src="public/favicon.svg" width="96" alt="Rise logo">
 
-<p align="center">
-  Plan your day, finish your tasks, and build a streak — one step up every day.
-</p>
+# Rise
 
-<p align="center">
-  <img alt="React 18" src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white" />
-  <img alt="Vite 6" src="https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white" />
-  <img alt="Tailwind CSS 3" src="https://img.shields.io/badge/Tailwind_CSS-3-38BDF8?logo=tailwindcss&logoColor=white" />
-  <img alt="Firebase" src="https://img.shields.io/badge/Firebase-Auth_%2B_Firestore-FFCA28?logo=firebase&logoColor=black" />
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg" /></a>
-</p>
+**Plan your day, finish your tasks, and build a streak.**
 
-<!-- Live demo: add the link here once the Vercel deployment is public.
-### 🔗 [Live demo](https://rise-app-three.vercel.app/)
--->
+[![Back to profile](https://img.shields.io/badge/%E2%86%90%20Profile-24292f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Humam-Taibeh)
+[![Live demo](https://img.shields.io/badge/Live%20demo-2ea44f?style=for-the-badge)](https://rise-pied-theta.vercel.app/)
+[![Quick start](https://img.shields.io/badge/Quick%20start-0969da?style=for-the-badge)](#getting-started)
+[![Report a bug](https://img.shields.io/badge/Report%20a%20bug-b35900?style=for-the-badge)](https://github.com/Humam-Taibeh/Rise/issues/new/choose)
 
-<p align="center">
-  <img src="docs/screenshots/dashboard.png" width="100%" alt="Rise dashboard with tasks, statuses and the streak counter" />
-</p>
+![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)
+![Vite 6](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
+![Tailwind CSS 3](https://img.shields.io/badge/Tailwind_CSS-3-38BDF8?logo=tailwindcss&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-Auth_%2B_Firestore-FFCA28?logo=firebase&logoColor=black)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+</div>
+
+## Screenshots
+
+<table>
+<tr>
+<td align="center" valign="top" width="33%"><img src="docs/screenshots/dashboard.png" alt="Dashboard: tasks, statuses and the streak counter" width="100%"><br><sub>Dashboard: tasks, statuses and the streak counter</sub></td>
+<td align="center" valign="top" width="33%"><img src="docs/screenshots/streak-hub.png" alt="Streak hub with 7-day history" width="100%"><br><sub>Streak hub with 7-day history</sub></td>
+<td align="center" valign="top" width="33%"><img src="docs/screenshots/sign-in.png" alt="Sign in and sign up" width="100%"><br><sub>Sign in and sign up</sub></td>
+</tr>
+</table>
+
+## Overview
+
+Rise is a personal task manager that rewards consistency: plan your day, finish your tasks, and build a streak, one step up every day. Each account sees only its own data.
 
 ## Features
 
@@ -36,11 +45,6 @@
 - **Personalization** — dark and light mode, eight accent colors plus a custom color, three interface sizes, and an English or Arabic greeting and streak hub. Settings are saved to your account and follow you across devices.
 - **Export** — download your settings and tasks as JSON.
 
-<p align="center">
-  <img src="docs/screenshots/streak-hub.png" width="49%" alt="Streak hub with the 7-day history and weekly recovery" />
-  <img src="docs/screenshots/sign-in.png" width="49%" alt="Sign-in page" />
-</p>
-
 ## Tech stack
 
 | Layer   | Choice                                                                   |
@@ -49,14 +53,6 @@
 | Build   | Vite 6                                                                   |
 | Backend | Firebase Authentication and Cloud Firestore, protected by security rules |
 | Quality | ESLint, Prettier, Vitest, Firebase Emulator Suite, GitHub Actions        |
-
-## How the data is protected
-
-Each user's data lives under `users/{uid}`: one document with their settings and streak, and a `tasks` subcollection. The [Firestore security rules](firestore.rules) allow a signed-in user to read and write **only their own documents**, deny everything to signed-out visitors, and validate every write (allowed values, field names, text lengths, server timestamps).
-
-The Firebase web config in `.env` identifies the project and is safe to ship to the browser; access is enforced by the rules, not by keeping the config secret.
-
-The rules are covered by tests that run against the Firestore emulator and try to read, change, delete and create other users' data — see [`tests/firestore.rules.test.js`](tests/firestore.rules.test.js).
 
 ## Getting started
 
@@ -101,7 +97,7 @@ This starts local Firebase emulators and the app at http://localhost:5173. Sign 
 2. Under **Settings → Environment Variables**, add the four `VITE_FIREBASE_*` values from your `.env`, then redeploy.
 3. In Firebase, **Authentication → Settings → Authorized domains**, add your Vercel domain so Google sign-in works there.
 
-## Scripts
+### Scripts
 
 | Command              | What it does                                         |
 | -------------------- | ---------------------------------------------------- |
@@ -142,8 +138,38 @@ firebase.json        Firebase CLI and emulator configuration
 
 The React components are not covered by automated tests.
 
-## License
+## Security and privacy
 
-[MIT](LICENSE) © Humam Taibeh
+Each user's data lives under `users/{uid}`: one document with their settings and streak, and a `tasks` subcollection. The [Firestore security rules](firestore.rules) allow a signed-in user to read and write **only their own documents**, deny everything to signed-out visitors, and validate every write (allowed values, field names, text lengths, server timestamps).
 
-[🏛️ Back to Main Profile](https://github.com/Humam-Taibeh)
+The Firebase web config in `.env` identifies the project and is safe to ship to the browser; access is enforced by the rules, not by keeping the config secret.
+
+The rules are covered by tests that run against the Firestore emulator and try to read, change, delete and create other users' data — see [`tests/firestore.rules.test.js`](tests/firestore.rules.test.js).
+
+## How it was built
+
+**AI coding tools wrote almost all of the code in this project.** I decide what to build, direct
+the tools with requirements and prompts, and refine the result. I am a third-year Artificial
+Intelligence student, still building my own programming fundamentals.
+
+## License and legal
+
+Code: [MIT](LICENSE) © Humam Taibeh.
+
+| Document                              | What it covers                          |
+| ------------------------------------- | --------------------------------------- |
+| [License](LICENSE)                    | What you may do with the code           |
+| [Disclaimer](DISCLAIMER.md)           | Limits, risks and your responsibility   |
+| [Security](SECURITY.md)               | How to report a vulnerability privately |
+| [Contributing](CONTRIBUTING.md)       | How to propose a change                 |
+| [Code Of Conduct](CODE_OF_CONDUCT.md) | Expected behaviour                      |
+| [Changelog](CHANGELOG.md)             | What changed                            |
+
+---
+
+<div align="center">
+
+[![Back to top](https://img.shields.io/badge/%E2%86%91%20Back%20to%20top-57606a?style=for-the-badge)](#top)
+[![Back to profile](https://img.shields.io/badge/%E2%86%90%20Profile-24292f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Humam-Taibeh)
+
+</div>
